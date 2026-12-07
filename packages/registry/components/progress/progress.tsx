@@ -139,7 +139,7 @@ function CircularRing({
 }
 
 export const Progress: React.FC<ProgressProps> = ({
-  value,
+  value = 0,
   variant = 'linear',
   size = 'md',
   color,

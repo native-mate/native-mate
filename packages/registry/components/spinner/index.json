@@ -1,6 +1,6 @@
 {
   "name": "spinner",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Animated loading spinner with theme-aware colors and sizes",
   "category": "feedback",
   "files": [

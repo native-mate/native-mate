@@ -1,17 +1,17 @@
 {
   "name": "screen",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SafeAreaView wrapper with theme background color",
   "files": [
     {
       "path": "screen.tsx",
-      "content": "// native-mate: screen@0.1.0 | hash:b95e9e2945502154\nimport React from 'react'\nimport { SafeAreaView } from 'react-native-safe-area-context'\nimport { useTheme } from '@native-mate/core'\nimport type { ScreenProps } from './screen.types'\n\nexport const Screen: React.FC<ScreenProps> = ({ children, backgroundColor, style, ...rest }) => {\n  const theme = useTheme()\n  return (\n    <SafeAreaView\n      style={[{ flex: 1, backgroundColor: backgroundColor ?? theme.colors.background }, style]}\n      {...rest}\n    >\n      {children}\n    </SafeAreaView>\n  )\n}\n",
+      "content": "// native-mate: screen@0.1.1 | hash:b95e9e2945502154\nimport React from 'react'\nimport { SafeAreaView } from 'react-native-safe-area-context'\nimport { useTheme } from '@native-mate/core'\nimport type { ScreenProps } from './screen.types'\n\nexport const Screen: React.FC<ScreenProps> = ({ children, backgroundColor, style, ...rest }) => {\n  const theme = useTheme()\n  return (\n    <SafeAreaView\n      style={[{ flex: 1, backgroundColor: backgroundColor ?? theme.colors.background }, style]}\n      {...rest}\n    >\n      {children}\n    </SafeAreaView>\n  )\n}\n",
       "hash": "b95e9e2945502154"
     },
     {
       "path": "screen.types.ts",
-      "content": "// native-mate: screen@0.1.0 | hash:ab016d41d11dc544\nimport type { ViewProps } from 'react-native'\n\nexport interface ScreenProps extends Omit<ViewProps, 'style'> {\n  children: React.ReactNode\n  backgroundColor?: string\n}\n",
-      "hash": "ab016d41d11dc544"
+      "content": "// native-mate: screen@0.1.1 | hash:b32b76ae88554217\nimport type { ViewProps } from 'react-native'\r\n\r\nexport interface ScreenProps extends ViewProps {\r\n  children: React.ReactNode\r\n  backgroundColor?: string\r\n}\r\n",
+      "hash": "b32b76ae88554217"
     }
   ],
   "dependencies": {

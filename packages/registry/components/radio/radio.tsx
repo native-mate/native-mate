@@ -117,7 +117,6 @@ export const Radio: React.FC<RadioProps> = ({
     return (
       <Pressable
         onPress={handlePress}
-        android_ripple={null}
         style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}
         accessibilityRole="radio"
         accessibilityLabel={accessibilityLabel ?? label}

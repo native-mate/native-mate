@@ -240,7 +240,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
   const theme = useTheme()
   const resolvedSize  = resolveSize(size)
   const resolvedSpeed = resolveSpeed(speed)
-  const resolvedColor = resolveColor(color, theme.colors as Record<string, string>)
+  const resolvedColor = resolveColor(color, theme.colors as unknown as Record<string, string>)
 
   const isWeb = Platform.OS === 'web'
 

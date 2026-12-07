@@ -36,7 +36,7 @@ function restoreAccessibilityFocus(ref?: React.RefObject<any> | null) {
 
 const useStyles = makeStyles((theme) => ({
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     alignItems: 'center',
     justifyContent: 'center',
     padding: theme.spacing.lg,

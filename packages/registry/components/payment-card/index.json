@@ -1,6 +1,6 @@
 {
   "name": "payment-card",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Credit card display with gradient styling and masked numbers, or input form with validation",
   "category": "display",
   "files": [

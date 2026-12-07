@@ -9,6 +9,7 @@ import Animated, {
   withDelay,
   interpolate,
 } from 'react-native-reanimated'
+import type { SharedValue } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme, Text, makeStyles, shadow, fontStyle, useHaptics, deprecatedProp } from '@native-mate/core'
 import type { SpeedDialProps, SpeedDialAction } from './speed-dial.types'
@@ -118,7 +119,7 @@ function ActionItem({
 }: {
   action: SpeedDialAction
   index: number
-  progress: Animated.SharedValue<number>
+  progress: SharedValue<number>
   direction: 'up' | 'left'
   position: string
   haptic: HapticProp

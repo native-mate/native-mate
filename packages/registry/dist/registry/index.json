@@ -8,7 +8,7 @@
     },
     {
       "name": "action-sheet",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "description": "iOS-style action sheet with animated slide-up, destructive variants, and cancel button",
       "category": "overlay"
     },
@@ -56,19 +56,19 @@
     },
     {
       "name": "bottom-sheet-list",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Searchable bottom sheet list with single and multi-select, animated item appearance",
       "category": "overlay"
     },
     {
       "name": "breadcrumb",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Navigation breadcrumb path with configurable separators, middle truncation, and icon support",
       "category": "navigation"
     },
     {
       "name": "button",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "description": "Feature-rich button with 7 variants including gradient, icon-only mode, button group, rounded pill shape, custom colors, haptic feedback, and spring animation",
       "category": "input"
     },
@@ -80,13 +80,13 @@
     },
     {
       "name": "carousel",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Horizontal snap carousel with animated expanding pagination dots, auto-play, loop mode, and configurable item width",
       "category": "display"
     },
     {
       "name": "cart-item",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Shopping cart item row with image, quantity stepper, swipe-to-remove, and animated price",
       "category": "display"
     },
@@ -134,7 +134,7 @@
     },
     {
       "name": "data-table",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Data table with sortable columns, horizontal scroll, sticky header, striped rows, and loading skeleton",
       "category": "display"
     },
@@ -146,13 +146,13 @@
     },
     {
       "name": "dialog",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "description": "Confirm/cancel dialog with scale + fade animation, destructive variant, icon support, and backdrop dismiss",
       "category": "overlay"
     },
     {
       "name": "divider-label",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Labeled divider with center/left/right positioning, solid and dashed line variants, and theme-aware colors",
       "category": "display"
     },
@@ -164,7 +164,7 @@
     },
     {
       "name": "dropdown-menu",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Context menu anchored to a trigger with scale animation, icons, destructive items, and dividers",
       "category": "overlay"
     },
@@ -194,7 +194,7 @@
     },
     {
       "name": "icon",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Themed icon wrapper with size and color token support",
       "category": "display"
     },
@@ -206,13 +206,13 @@
     },
     {
       "name": "infinite-scroll",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Infinite scroll list wrapper with load-more trigger, loading indicator, and empty state",
       "category": "layout"
     },
     {
       "name": "input",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "description": "Feature-rich text input with 3 sizes, prefix/suffix, floating label, password toggle, clearable, character count, shake on error, haptic on focus",
       "category": "input"
     },
@@ -230,13 +230,13 @@
     },
     {
       "name": "mention-input",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "Text input with @mention autocomplete, user dropdown, and highlighted mention chips",
       "category": "input"
     },
     {
       "name": "modal",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "description": "Centered dialog with scale animation and backdrop",
       "category": "overlay"
     },
@@ -254,31 +254,31 @@
     },
     {
       "name": "otp-input",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "description": "OTP/PIN code input with individual digit boxes",
       "category": "input"
     },
     {
       "name": "payment-card",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Credit card display with gradient styling and masked numbers, or input form with validation",
       "category": "display"
     },
     {
       "name": "phone-input",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "description": "International phone number input with country picker, flag display, and auto-formatting",
       "category": "input"
     },
     {
       "name": "pin-lock",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "PIN entry screen with animated dot fill, number pad, shake on error, biometric button, and lockout timer",
       "category": "input"
     },
     {
       "name": "popover",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Rich popover anchored to a trigger with arrow, auto-positioning, scale + fade animation, and interactive scrollable content",
       "category": "overlay"
     },
@@ -290,19 +290,19 @@
     },
     {
       "name": "product-card",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "E-commerce product card with image, pricing, ratings, favorite toggle, and add-to-cart",
       "category": "display"
     },
     {
       "name": "progress",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "description": "Animated progress bar with accessibility support",
       "category": "feedback"
     },
     {
       "name": "pull-to-refresh",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "Custom pull-to-refresh indicator with progress arc, spring animation, and haptic feedback",
       "category": "feedback"
     },
@@ -314,7 +314,7 @@
     },
     {
       "name": "radio",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Radio button and RadioGroup with animated selection",
       "category": "input"
     },
@@ -338,13 +338,13 @@
     },
     {
       "name": "screen",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "SafeAreaView wrapper with theme background color",
       "category": "layout"
     },
     {
       "name": "search-bar",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "description": "Animated search input with slide-in cancel button, suggestions dropdown, loading state, and clear button",
       "category": "input"
     },
@@ -362,13 +362,13 @@
     },
     {
       "name": "separator",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Horizontal or vertical divider line with theme-aware color",
       "category": "display"
     },
     {
       "name": "sheet",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "description": "Animated bottom sheet with snap points",
       "category": "overlay"
     },
@@ -392,13 +392,13 @@
     },
     {
       "name": "speed-dial",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "FAB speed dial with rotating icon, staggered spring-animated actions, backdrop dim, and labels",
       "category": "input"
     },
     {
       "name": "spinner",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Animated loading spinner with theme-aware colors and sizes",
       "category": "feedback"
     },
@@ -416,7 +416,7 @@
     },
     {
       "name": "swipeable-row",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Swipe-to-reveal actions row with spring physics and destructive full-swipe",
       "category": "input"
     },
@@ -440,13 +440,13 @@
     },
     {
       "name": "text",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Theme-aware text component with variant styles and sizes",
       "category": "display"
     },
     {
       "name": "textarea",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "description": "Multiline text input with label and error state",
       "category": "input"
     },
@@ -458,7 +458,7 @@
     },
     {
       "name": "toast",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "description": "Floating toast notification with auto-dismiss and position",
       "category": "feedback"
     },
@@ -470,7 +470,7 @@
     },
     {
       "name": "tooltip",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Tooltip on long press (native) or hover (web) with arrow, auto-positioning, fade + scale animation, and controlled mode",
       "category": "overlay"
     },

@@ -316,7 +316,7 @@ export function DataTable<T extends Record<string, any>>({
   return (
     <View
       style={[styles.container, style]}
-      accessibilityRole="grid"
+      role="grid"
       accessibilityLabel="Data table"
       {...rest}
     >

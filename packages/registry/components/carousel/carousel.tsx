@@ -75,7 +75,7 @@ export function Carousel<T>({
 }: CarouselProps<T>) {
   const theme = useTheme()
   const styles = useStyles()
-  const scrollRef = useRef<ScrollView>(null)
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const [activeIndex, setActiveIndex] = useState(initialIndex)
   const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null)
 

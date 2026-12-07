@@ -34,7 +34,7 @@ const sizeMap: Record<string, number | string> = {
 
 const useStyles = makeStyles((theme) => ({
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     backgroundColor: 'rgba(0,0,0,0.55)',
     alignItems: 'center',
     justifyContent: 'center',

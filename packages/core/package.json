@@ -1,6 +1,6 @@
 {
   "name": "@native-mate/core",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Token system, ThemeProvider, and primitive components for native-mate",
   "main": "./dist/index.js",
   "module": "./dist-esm/index.js",
@@ -38,10 +38,12 @@
     "react-native-gesture-handler": ">=2.0.0"
   },
   "devDependencies": {
-    "react": "18.2.0",
-    "react-native": "0.73.6",
-    "react-native-reanimated": "^3.6.0",
-    "typescript": "^5.4.0"
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-reanimated": "~4.7.1",
+    "typescript": "^5.4.0",
+    "react-native-worklets": "0.13.0",
+    "@types/react": "~19.3.0"
   },
   "peerDependenciesMeta": {
     "expo-haptics": {

@@ -240,7 +240,7 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
   return (
     <View
       style={[styles.inputContainer, disabled && { opacity: 0.5 }, style]}
-      accessibilityRole="form"
+      role="form"
       accessibilityLabel="Payment card form"
       {...rest}
     >

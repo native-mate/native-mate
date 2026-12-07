@@ -301,7 +301,7 @@ function PopoverNative({
 }: PopoverProps) {
   const theme = useTheme()
   const styles = useStyles()
-  const anchorRef = useRef<View>(null)
+  const anchorRef = useRef<React.ComponentRef<typeof View>>(null)
   const [anchor, setAnchor] = useState<AnchorRect>({ x: 0, y: 0, width: 0, height: 0 })
   const [internalOpen, setInternalOpen] = useState(false)
   const [modalVisible, setModalVisible] = useState(false)
@@ -376,7 +376,7 @@ function PopoverNative({
   return (
     <>
       <Pressable
-        ref={anchorRef as React.RefObject<View>}
+        ref={anchorRef as React.RefObject<React.ComponentRef<typeof View>>}
         onPress={toggle}
         style={style}
         accessibilityRole="button"

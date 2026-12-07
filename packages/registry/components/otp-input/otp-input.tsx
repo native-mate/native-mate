@@ -209,7 +209,7 @@ export const OTPInput = React.forwardRef<OTPInputHandle, OTPInputProps>(({
   const styles = useStyles()
   const strings = useStrings()
   const haptics = useHaptics()
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
 
   // `error` used to be a boolean paired with `errorMessage`; it now carries the
   // message itself. `errorMessage` still wins for one minor so existing call

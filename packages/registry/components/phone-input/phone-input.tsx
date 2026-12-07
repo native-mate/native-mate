@@ -318,7 +318,7 @@ export const PhoneInput = forwardRef<PhoneInputHandle, PhoneInputProps>(function
   const motion = useMotion()
   const styles = useStyles()
   const haptics = useHaptics()
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
 
   const { hasError, message: errorText } = resolveError(error)
 

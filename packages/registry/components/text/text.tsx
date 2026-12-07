@@ -83,7 +83,7 @@ export const Text: React.FC<TextProps> = ({
   const theme = useTheme()
   const preset = VARIANTS[variant]
 
-  const resolvedColor = resolveColor(color, muted, theme.colors as Record<string, string>)
+  const resolvedColor = resolveColor(color, muted, theme.colors as unknown as Record<string, string>)
   const weightKey: FontWeightKey = weight ? WEIGHT_KEYS[weight] : preset.weightKey
   const resolvedTransform = transform ?? preset.textTransform ?? 'none'
 

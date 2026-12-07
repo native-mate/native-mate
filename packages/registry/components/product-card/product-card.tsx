@@ -1,6 +1,6 @@
 // native-mate: product-card@0.1.0 | hash:PLACEHOLDER
 import React, { useCallback } from 'react'
-import { View, Image, Pressable, Platform, StyleSheet } from 'react-native'
+import { View, Image, Pressable, Platform } from 'react-native'
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -267,7 +267,7 @@ export const ProductCard = React.memo<ProductCardProps>(({
         {!inStock && (
           <View
             style={{
-              ...StyleSheet.absoluteFillObject,
+              position: 'absolute', inset: 0,
               backgroundColor: 'rgba(0,0,0,0.4)',
               alignItems: 'center',
               justifyContent: 'center',

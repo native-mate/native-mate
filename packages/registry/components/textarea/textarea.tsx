@@ -1,6 +1,6 @@
 // native-mate: textarea@0.2.0 | hash:PLACEHOLDER
 import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } from 'react'
-import { View, TextInput, Pressable, NativeSyntheticEvent, TextInputKeyPressEventData } from 'react-native'
+import { View, TextInput, Pressable, type TextInputProps } from 'react-native'
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -85,7 +85,7 @@ export const Textarea = React.forwardRef<TextareaHandle, TextareaProps>(({
   const theme = useTheme()
   const styles = useStyles()
   const haptics = useHaptics()
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
 
   // `hasError` (a plain boolean) is what the border worklet captures — `error`
   // itself may be a string and must never cross into one.
@@ -199,7 +199,7 @@ export const Textarea = React.forwardRef<TextareaHandle, TextareaProps>(({
     }
   }, [value, onChangeText, onMention])
 
-  const handleKeyPress = useCallback((e: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
+  const handleKeyPress = useCallback((e: Parameters<NonNullable<TextInputProps['onKeyPress']>>[0]) => {
     if (submitOnEnter && e.nativeEvent.key === 'Enter') {
       // On iOS nativeEvent doesn't expose shiftKey, so submitOnEnter sends always on Enter
       onSubmit?.(currentValue)

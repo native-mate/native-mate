@@ -2,6 +2,8 @@ import { createContext, useContext, useMemo } from 'react'
 import { resolveHaptic } from '../types/props'
 import type { HapticProp } from '../types/props'
 
+// Metro provides require at runtime; RN 0.88 types no longer declare it.
+declare const require: (id: string) => any
 let Haptics: any = null
 try { Haptics = require('expo-haptics') } catch { /* optional peer */ }
 

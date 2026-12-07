@@ -206,7 +206,7 @@ export function InfiniteScroll<T>({
     <View style={[styles.container, style]}>
       <FlatList
         numColumns={numColumns}
-        ListHeaderComponent={ListHeaderComponent ? <>{ListHeaderComponent}</> : null}
+        ListHeaderComponent={ListHeaderComponent ? <>{ListHeaderComponent}</> : undefined}
         ListEmptyComponent={
           !loading ? (
             ListEmptyComponent !== undefined ? (
@@ -214,7 +214,7 @@ export function InfiniteScroll<T>({
             ) : (
               <DefaultEmpty />
             )
-          ) : null
+          ) : undefined
         }
         ListFooterComponent={
           <ListFooter

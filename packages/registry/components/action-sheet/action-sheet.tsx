@@ -6,6 +6,7 @@ import {
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS, Easing,
 } from 'react-native-reanimated'
+import type { SharedValue } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
 import { fontStyle, makeStyles, Text, useTheme, useMotion, useStrings, withAlpha, type Motion } from '@native-mate/core'
 import type { ActionSheetProps } from './action-sheet.types'
@@ -29,11 +30,11 @@ function restoreAccessibilityFocus(ref?: React.RefObject<any> | null) {
 
 const useStyles = makeStyles((theme) => ({
   fill: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     justifyContent: 'flex-end',
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   sheetWrap: {
@@ -91,9 +92,9 @@ const useStyles = makeStyles((theme) => ({
 
 function buildAnimations(
   animation: NonNullable<ActionSheetProps['animation']>,
-  translateY: Animated.SharedValue<number>,
-  backdropOpacity: Animated.SharedValue<number>,
-  sheetScale: Animated.SharedValue<number>,
+  translateY: SharedValue<number>,
+  backdropOpacity: SharedValue<number>,
+  sheetScale: SharedValue<number>,
   dismissY: number,
   onDismiss: () => void,
   motion: Motion,
@@ -195,7 +196,7 @@ export const ActionSheet: React.FC<ActionSheetProps> = ({
     transform: [
       { translateY: translateY.value },
       { scale: sheetScale.value },
-    ],
+    ] as const,
   }))
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }))
 

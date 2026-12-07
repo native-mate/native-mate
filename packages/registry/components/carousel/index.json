@@ -1,6 +1,6 @@
 {
   "name": "carousel",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Horizontal snap carousel with animated expanding pagination dots, auto-play, loop mode, and configurable item width",
   "category": "display",
   "files": [

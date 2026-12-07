@@ -191,7 +191,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
   const disabledRef = useRef(disabled)
   disabledRef.current = disabled
 
-  const scrollRef = useRef<ScrollView>(null)
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
 
   // When refreshing completes, spring back
   useEffect(() => {

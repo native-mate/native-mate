@@ -244,8 +244,8 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
             borderStartColor: theme.colors.border,
           }}>
             {React.cloneElement(child as React.ReactElement<any>, {
-              size: size || child.props.size,
-              variant: variant || child.props.variant || 'outline',
+              size: size || (child as React.ReactElement<any>).props.size,
+              variant: variant || (child as React.ReactElement<any>).props.variant || 'outline',
               fullWidth: true,
               rounded: false,
               _groupStyle: {

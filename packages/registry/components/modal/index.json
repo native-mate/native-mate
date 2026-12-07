@@ -1,6 +1,6 @@
 {
   "name": "modal",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Centered dialog with scale animation and backdrop",
   "category": "overlay",
   "files": [

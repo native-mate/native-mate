@@ -29,9 +29,9 @@ try { Haptics = require('expo-haptics') } catch {}
 const SPRING = { damping: 20, stiffness: 220, mass: 0.8 }
 
 const useStyles = makeStyles((theme) => ({
-  fill: { ...StyleSheet.absoluteFillObject },
+  fill: { position: 'absolute', inset: 0 },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   sheet: {

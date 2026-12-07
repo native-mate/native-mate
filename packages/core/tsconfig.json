@@ -5,8 +5,21 @@
     "rootDir": "./src",
     "module": "CommonJS",
     "moduleResolution": "node",
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "paths": {
+      "react-native": [
+        "./node_modules/react-native/types_generated/index.d.ts",
+        "../../node_modules/react-native/types_generated/index.d.ts"
+      ]
+    }
   },
-  "include": ["src"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
 }

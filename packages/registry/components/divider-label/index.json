@@ -1,6 +1,6 @@
 {
   "name": "divider-label",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Labeled divider with center/left/right positioning, solid and dashed line variants, and theme-aware colors",
   "category": "display",
   "files": [

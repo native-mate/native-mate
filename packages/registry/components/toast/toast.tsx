@@ -1,7 +1,7 @@
 // native-mate: toast@0.3.0 | hash:PLACEHOLDER
 import React, { useEffect, useRef, createContext, useContext, useState, useCallback, useMemo } from 'react'
 import {
-  View, Pressable, PanResponder, Image, Modal, Platform, AccessibilityInfo, StatusBar, StyleSheet,
+  View, Pressable, PanResponder, Image, Modal, Platform, AccessibilityInfo, StatusBar,
 } from 'react-native'
 import Animated, {
   useSharedValue,
@@ -468,7 +468,7 @@ export const Toast: React.FC<ToastProps> = ({
   )
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }, { translateX: translateX.value }],
+    transform: [{ translateY: translateY.value }, { translateX: translateX.value }] as const,
     opacity: opacity.value,
   }))
 
@@ -529,7 +529,7 @@ export const Toast: React.FC<ToastProps> = ({
     return (
       <Root
         pointerEvents="box-none"
-        style={{ ...StyleSheet.absoluteFillObject, position: 'fixed' as any, zIndex: 9999 }}
+        style={{ inset: 0, position: 'fixed' as any, zIndex: 9999 }}
       >
         {swipeable}
       </Root>

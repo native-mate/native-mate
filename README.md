@@ -51,8 +51,8 @@ npx @native-mate/cli add button card input
 ### Prerequisites
 
 - Node 18+
-- Expo SDK 51+ or bare React Native 0.74+
-- `react-native-reanimated` ^3.0
+- Expo SDK 51+ or bare React Native 0.74+ (type-checked through Expo SDK 58 / RN 0.88; `@native-mate/core` 0.5.1+ required on RN 0.88)
+- `react-native-reanimated` ^3.0 or ^4.0
 
 ### Install the core package
 

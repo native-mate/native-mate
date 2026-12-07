@@ -4,6 +4,7 @@ import { useTheme } from './useTheme';
 export function stylesForTheme(cache, factory, theme) {
     let styles = cache.get(theme);
     if (!styles) {
+        // `as any`: RN 0.88's create() returns its own internal style type, not T.
         styles = StyleSheet.create(factory(theme));
         cache.set(theme, styles);
     }

@@ -124,7 +124,7 @@ export const MentionInput: React.FC<MentionInputProps> = ({
   const [focused, setFocused] = useState(false)
   const [mentionQuery, setMentionQuery] = useState<string | null>(null)
   const [cursorPosition, setCursorPosition] = useState(0)
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const blurTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {

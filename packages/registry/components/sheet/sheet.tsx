@@ -54,7 +54,7 @@ const useStyles = makeStyles((theme) => ({
   // sheet's `bottom: 0` to the top of the screen.
   fill: { flex: 1 },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   sheet: {
@@ -282,7 +282,7 @@ export const Sheet: React.FC<SheetProps> = ({
     transform: [
       { translateY: translateY.value },
       { scale: sheetScale.value },
-    ],
+    ] as const,
     bottom: bottomOffset.value,
   }))
 

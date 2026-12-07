@@ -1,6 +1,6 @@
 {
   "name": "bottom-sheet-list",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Searchable bottom sheet list with single and multi-select, animated item appearance",
   "category": "overlay",
   "files": [

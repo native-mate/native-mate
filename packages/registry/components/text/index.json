@@ -1,6 +1,6 @@
 {
   "name": "text",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Theme-aware text component with variant styles and sizes",
   "category": "display",
   "files": [

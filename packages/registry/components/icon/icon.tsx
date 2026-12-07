@@ -47,7 +47,7 @@ export const Icon: React.FC<IconProps> = ({
 }) => {
   const theme = useTheme()
   const resolvedSize  = resolveSize(size)
-  const resolvedColor = resolveColor(color, theme.colors as Record<string, string>)
+  const resolvedColor = resolveColor(color, theme.colors as unknown as Record<string, string>)
 
   return (
     <Ionicons

@@ -52,7 +52,7 @@ export const DividerLabel: React.FC<DividerLabelProps> = ({
         { marginVertical: spacing },
         style,
       ]}
-      accessibilityRole="separator"
+      role="separator"
     >
       <View style={[styles.line, lineStyle, { flex: leftFlex }]} />
       <View style={styles.labelWrap}>

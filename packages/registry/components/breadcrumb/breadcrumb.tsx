@@ -210,7 +210,7 @@ export const Breadcrumb = React.memo<BreadcrumbProps>(({
   return (
     <View
       style={[styles.container, { gap: tokens.gap }, style]}
-      accessibilityRole="navigation"
+      role="navigation"
       accessibilityLabel="Breadcrumb"
       {...rest}
     >

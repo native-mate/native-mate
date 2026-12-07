@@ -91,7 +91,7 @@ export const Input = React.forwardRef<InputHandle, InputProps>(({
   const haptics = useHaptics()
   const strings = useStrings()
   const config = sizeConfig[size]
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
 
   // `hapticOnFocus` is the pre-v0.5 name for the same switch. Honoured for one
   // minor, and it wins when explicitly passed so old call sites don't change

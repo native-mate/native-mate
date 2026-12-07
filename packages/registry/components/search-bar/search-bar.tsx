@@ -118,7 +118,7 @@ export const SearchBar = React.forwardRef<SearchBarHandle, SearchBarProps>(({
   const styles = useStyles()
   const strings = useStrings()
   const haptics = useHaptics()
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const [focused, setFocused] = useState(false)
 
   // The prop still wins; the strings slot only supplies the default.

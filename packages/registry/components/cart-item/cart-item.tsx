@@ -7,7 +7,6 @@ import Animated, {
   withSpring,
   withTiming,
   runOnJS,
-  useAnimatedGestureHandler,
 } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme, Text, makeStyles, shadow, fontStyle } from '@native-mate/core'

@@ -45,7 +45,7 @@ export const Separator: React.FC<SeparatorProps> = ({
 
   const a11yProps = decorative
     ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const }
-    : { accessibilityRole: 'separator' as const }
+    : { role: 'separator' as const }
 
   // ── Vertical ────────────────────────────────────────────────────────────────
   if (orientation === 'vertical') {

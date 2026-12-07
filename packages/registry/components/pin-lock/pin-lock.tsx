@@ -302,7 +302,7 @@ export const PinLock: React.FC<PinLockProps> = ({
   return (
     <View
       style={[styles.container, style]}
-      accessibilityRole="form"
+      role="form"
       accessibilityLabel={`PIN entry, ${length} digits`}
       {...rest}
     >

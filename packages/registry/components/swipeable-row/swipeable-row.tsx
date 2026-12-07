@@ -10,6 +10,7 @@ import Animated, {
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated'
+import type { SharedValue } from 'react-native-reanimated'
 import { useTheme, Text, makeStyles, fontStyle, readableOn } from '@native-mate/core'
 import type { SwipeableRowProps, SwipeAction } from './swipeable-row.types'
 
@@ -51,7 +52,7 @@ const useStyles = makeStyles((theme) => ({
 interface ActionButtonProps {
   action: SwipeAction
   width: number
-  progress: Animated.SharedValue<number>
+  progress: SharedValue<number>
   index: number
   total: number
   side: 'left' | 'right'
