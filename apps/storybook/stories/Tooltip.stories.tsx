@@ -23,7 +23,7 @@ export const Default: Story = {
 export const Bottom: Story = {
   render: () => (
     <View style={{ padding: 48, alignItems: 'center' }}>
-      <Tooltip content="Tooltip below" placement="bottom">
+      <Tooltip content="Tooltip below" position="bottom">
         <Button>Bottom tooltip</Button>
       </Tooltip>
     </View>
@@ -33,7 +33,7 @@ export const Bottom: Story = {
 export const Left: Story = {
   render: () => (
     <View style={{ padding: 48, alignItems: 'center' }}>
-      <Tooltip content="Tooltip on the left" placement="left">
+      <Tooltip content="Tooltip on the left" position="left">
         <Button>Left tooltip</Button>
       </Tooltip>
     </View>
@@ -43,7 +43,7 @@ export const Left: Story = {
 export const Right: Story = {
   render: () => (
     <View style={{ padding: 48, alignItems: 'center' }}>
-      <Tooltip content="Tooltip on the right" placement="right">
+      <Tooltip content="Tooltip on the right" position="right">
         <Button>Right tooltip</Button>
       </Tooltip>
     </View>
@@ -53,16 +53,16 @@ export const Right: Story = {
 export const AllPlacements: Story = {
   render: () => (
     <View style={{ gap: 24, padding: 48, alignItems: 'center' }}>
-      <Tooltip content="Top tooltip" placement="top">
+      <Tooltip content="Top tooltip" position="top">
         <Button>Top</Button>
       </Tooltip>
-      <Tooltip content="Bottom tooltip" placement="bottom">
+      <Tooltip content="Bottom tooltip" position="bottom">
         <Button>Bottom</Button>
       </Tooltip>
-      <Tooltip content="Left tooltip" placement="left">
+      <Tooltip content="Left tooltip" position="left">
         <Button>Left</Button>
       </Tooltip>
-      <Tooltip content="Right tooltip" placement="right">
+      <Tooltip content="Right tooltip" position="right">
         <Button>Right</Button>
       </Tooltip>
     </View>

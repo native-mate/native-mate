@@ -18,7 +18,7 @@ export const Basic: Story = {
     return (
       <View>
         <Button onPress={() => setOpen(true)}>Open Sheet</Button>
-        <Sheet isOpen={open} onClose={() => setOpen(false)} snapPoints={['50%']}>
+        <Sheet visible={open} onClose={() => setOpen(false)} snapPoints={[400]}>
           <View style={{ padding: 24, gap: 12 }}>
             <Text size="lg" weight="semibold">Sheet title</Text>
             <Text color="muted">Some content inside the bottom sheet.</Text>
@@ -36,7 +36,7 @@ export const MultiSnap: Story = {
     return (
       <View>
         <Button onPress={() => setOpen(true)}>Open Multi-snap Sheet</Button>
-        <Sheet isOpen={open} onClose={() => setOpen(false)} snapPoints={['30%', '60%', '90%']}>
+        <Sheet visible={open} onClose={() => setOpen(false)} snapPoints={[250, 500, 750]}>
           <View style={{ padding: 24 }}>
             <Text size="lg" weight="semibold">Drag to snap</Text>
             <Text color="muted" style={{ marginTop: 8 }}>Try dragging to 30%, 60% or 90% snap points.</Text>

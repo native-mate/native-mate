@@ -13,6 +13,8 @@
   },
   "devDependencies": {
     "@types/react": "^18.3.0",
+    "framer": "^3.0.4",
+    "react": "^18.2.0",
     "typescript": "^5.4.0"
   }
 }

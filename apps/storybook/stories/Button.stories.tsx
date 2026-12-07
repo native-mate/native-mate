@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { View, Text } from 'react-native'
 import { Button } from '../../../packages/registry/components/button/button'
+import type { ButtonLabelledProps } from '../../../packages/registry/components/button/button.types'
 
-const meta: Meta<typeof Button> = {
+const meta: Meta<ButtonLabelledProps> = {
   title: 'Primitives/Button',
   component: Button,
   args: {
@@ -33,7 +34,7 @@ const meta: Meta<typeof Button> = {
 }
 
 export default meta
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<ButtonLabelledProps>
 
 export const Default: Story = {}
 

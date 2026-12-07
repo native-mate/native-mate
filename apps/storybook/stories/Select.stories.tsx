@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { Text } from '../../../packages/core/src/components/Text/Text'
+import { Text } from '../../../packages/registry/components/text/text'
 import { Select, MultiSelect } from '../../../packages/registry/components/select/select'
 
 const meta: Meta = { title: 'Forms/Select' }

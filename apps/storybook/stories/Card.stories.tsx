@@ -7,12 +7,12 @@ const meta: Meta<typeof Card> = {
   title: 'Layout/Card',
   component: Card,
   argTypes: {
-    padding: {
+    size: {
       control: 'select',
-      options: ['none', 'sm', 'md', 'lg'],
+      options: ['sm', 'md', 'lg'],
     },
   },
-  args: { padding: 'md' },
+  args: { size: 'md' },
 }
 
 export default meta
@@ -27,9 +27,9 @@ export const Default: Story = {
   ),
 }
 
-export const NoPadding: Story = {
+export const Compact: Story = {
   render: () => (
-    <Card padding="none">
+    <Card size="sm">
       <View style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: '#27272a' }}>
         <Text weight="semibold">Header</Text>
       </View>
