@@ -85,10 +85,10 @@ function ButtonPreview() {
       </Section>
       <Section title="Icon Only">
         <View style={{ flexDirection: 'row', gap: 12 }}>
-          <Button iconOnly iconLeft={<Ionicons name="add" size={20} color="#000" />} />
-          <Button iconOnly variant="outline" iconLeft={<Ionicons name="close" size={18} color="#fafafa" />} />
-          <Button iconOnly rounded iconLeft={<Ionicons name="heart" size={18} color="#000" />} />
-          <Button iconOnly rounded variant="destructive" iconLeft={<Ionicons name="heart" size={18} color="#fff" />} />
+          <Button iconOnly accessibilityLabel="Add" iconLeft={<Ionicons name="add" size={20} color="#000" />} />
+          <Button iconOnly accessibilityLabel="Close" variant="outline" iconLeft={<Ionicons name="close" size={18} color="#fafafa" />} />
+          <Button iconOnly rounded accessibilityLabel="Like" iconLeft={<Ionicons name="heart" size={18} color="#000" />} />
+          <Button iconOnly rounded accessibilityLabel="Like" variant="destructive" iconLeft={<Ionicons name="heart" size={18} color="#fff" />} />
         </View>
       </Section>
       <Section title="With Icons">
