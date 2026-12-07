@@ -28,11 +28,11 @@ export default function ProgressPreview() {
         </View>
       </Preview>
 
-      <Preview title="With label" code={`<Progress value={45} showLabel label="Uploading…" />
-<Progress value={75} showLabel />`}>
+      <Preview title="With label" code={`<Progress value={45} showValue label="Uploading…" />
+<Progress value={75} showValue />`}>
         <View style={{ gap: 16, width: '100%', maxWidth: 340 }}>
-          <Progress value={45} showLabel label="Uploading…" />
-          <Progress value={75} showLabel />
+          <Progress value={45} showValue label="Uploading…" />
+          <Progress value={75} showValue />
         </View>
       </Preview>
 
@@ -59,7 +59,7 @@ export default function ProgressPreview() {
       <Preview title="Animated (live)" minHeight={80} code={`// Animate the value prop to animate the bar
 <Progress value={progress} animated />`}>
         <View style={{ width: '100%', maxWidth: 340 }}>
-          <Progress value={animated} showLabel animated />
+          <Progress value={animated} showValue animated />
         </View>
       </Preview>
 

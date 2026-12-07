@@ -125,7 +125,7 @@ function jsonRpcResponse(id: string | number | undefined, result: unknown) {
   return { jsonrpc: '2.0', id: id ?? null, result }
 }
 
-function jsonRpcError(id: string | number | undefined, code: number, message: string) {
+function jsonRpcError(id: string | number | null | undefined, code: number, message: string) {
   return { jsonrpc: '2.0', id: id ?? null, error: { code, message } }
 }
 

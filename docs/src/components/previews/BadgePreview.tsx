@@ -13,7 +13,7 @@ export default function BadgePreview() {
 
 <Badge>Default</Badge>
 <Badge variant="secondary">Secondary</Badge>
-<Badge variant="outline">Outline</Badge>
+<Badge appearance="outline">Outline</Badge>
 <Badge variant="success">Success</Badge>
 <Badge variant="destructive">Destructive</Badge>
 <Badge variant="warning">Warning</Badge>
@@ -21,7 +21,7 @@ export default function BadgePreview() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Badge>Default</Badge>
           <Badge variant="secondary">Secondary</Badge>
-          <Badge variant="outline">Outline</Badge>
+          <Badge appearance="outline">Outline</Badge>
           <Badge variant="success">Success</Badge>
           <Badge variant="destructive">Destructive</Badge>
           <Badge variant="warning">Warning</Badge>

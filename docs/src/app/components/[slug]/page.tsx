@@ -271,7 +271,7 @@ export function SpinnerExample() {
     addCommand: 'npx native-mate add separator',
     accessibility: [
       { feature: 'Decorative', detail: 'When decorative={true} (default) the separator is hidden from screen readers. Set decorative={false} when the separator has semantic meaning.' },
-      { feature: 'Role', detail: 'When decorative={false}, accessibilityRole="separator" is applied automatically.' },
+      { feature: 'Role', detail: 'When decorative={false}, role="separator" is applied automatically.' },
     ],
     props: [
       { name: 'orientation', type: '"horizontal"|"vertical"', default: '"horizontal"', description: 'Direction of the divider.' },
@@ -1476,7 +1476,7 @@ export function SwitchExample() {
     componentDeps: [],
     addCommand: 'npx native-mate add progress',
     props: [
-      { name: 'value', type: 'number', description: 'Progress 0–100.' },
+      { name: 'value', type: 'number', default: '0', description: 'Progress 0–100. Ignored when indeterminate.' },
       { name: 'variant', type: '"linear" | "circular"', default: '"linear"', description: 'Bar or ring.' },
       { name: 'size', type: '"sm" | "md" | "lg"', default: '"md"', description: 'Track thickness / ring diameter.' },
       { name: 'color', type: 'string', description: 'Fill color. Defaults to theme primary.' },
@@ -1484,7 +1484,7 @@ export function SwitchExample() {
       { name: 'showValue', type: 'boolean', default: 'false', description: 'Renders percentage text (inside ring for circular).' },
       { name: 'label', type: 'string', description: 'Text label shown above the bar (linear only).' },
       { name: 'indeterminate', type: 'boolean', default: 'false', description: 'Shows an animated shimmer instead of a fixed value.' },
-      { name: 'animated', type: 'boolean', default: 'true', description: 'Animate value transitions.' },
+      { name: 'animated', type: 'boolean', default: 'true', description: 'Animate value transitions.' },
     ],
     usageCode: `import { Progress } from '~/components/ui/progress'
 
@@ -2046,7 +2046,7 @@ export function CartScreen() {
   addCommand: 'npx native-mate add payment-card',
   accessibility: [
     { feature: 'Display summary', detail: 'accessibilityRole="summary" with an accessibilityLabel announcing the last 4 digits.' },
-    { feature: 'Input form role', detail: 'accessibilityRole="form" on the input variant container, with per-field accessibilityLabel values (e.g. "Card number", "CVC security code").' },
+    { feature: 'Input form role', detail: 'role="form" on the input variant container, with per-field accessibilityLabel values (e.g. "Card number", "CVC security code").' },
   ],
   props: [
     { name: 'cardNumber', type: 'string', description: 'Card number (raw digits); auto-formatted and masked for display.' },
@@ -3162,7 +3162,7 @@ export function SignupPhoneStep() {
     componentDeps: [],
     addCommand: 'npx native-mate add pin-lock',
     accessibility: [
-      { feature: 'Role', detail: 'The container sets accessibilityRole="form" with accessibilityLabel={`PIN entry, ${length} digits`}.' },
+      { feature: 'Role', detail: 'The container sets role="form" with accessibilityLabel={`PIN entry, ${length} digits`}.' },
       { feature: 'Keys', detail: 'Each keypad button sets accessibilityLabel like "2, ABC", and is disabled with disabled={locked}.' },
       { feature: 'Delete / biometric', detail: 'Delete and biometric buttons set accessibilityRole="button" with descriptive labels ("Delete", "Use biometric authentication").' },
     ],
@@ -4717,7 +4717,7 @@ export function CommentThread() {
   componentDeps: [],
   addCommand: 'npx native-mate add data-table',
   accessibility: [
-    { feature: 'Grid role', detail: 'The table container sets accessibilityRole="grid" with accessibilityLabel="Data table".' },
+    { feature: 'Grid role', detail: 'The table container sets role="grid" with accessibilityLabel="Data table".' },
     { feature: 'Sort & row labels', detail: 'Sortable header cells set accessibilityLabel="Sort by {title}"; pressable rows set accessibilityLabel="Row {n}".' },
   ],
   props: [
@@ -5305,7 +5305,7 @@ export function PostFooter() {
   componentDeps: [],
   addCommand: 'npx native-mate add divider-label',
   accessibility: [
-    { feature: 'Role', detail: 'accessibilityRole="separator" is always set on the container.' },
+    { feature: 'Role', detail: 'role="separator" is always set on the container.' },
   ],
   props: [
     { name: 'label', type: 'string', description: 'Text label rendered within the divider line.' },
@@ -5897,7 +5897,7 @@ breadcrumb: {
   componentDeps: [],
   addCommand: 'npx native-mate add breadcrumb',
   accessibility: [
-    { feature: 'Role', detail: 'The container sets accessibilityRole="navigation" with accessibilityLabel="Breadcrumb". Pressable items use accessibilityRole="link".' },
+    { feature: 'Role', detail: 'The container sets role="navigation" with accessibilityLabel="Breadcrumb". Pressable items use accessibilityRole="link".' },
   ],
   props: [
     { name: 'items', type: 'BreadcrumbItem[]', description: 'Ordered path items: { label, onPress?, icon? }. The last item (or one without onPress) renders as plain, non-pressable text.' },

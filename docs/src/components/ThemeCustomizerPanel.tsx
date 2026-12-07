@@ -268,7 +268,7 @@ export function ThemeCustomizerPanel() {
                 </p>
                 <div className="grid grid-cols-2 gap-1.5">
                   {group.keys.map(key => {
-                    const baseVal = (resolvedBase.colors as Record<string, string>)[key] ?? '#888'
+                    const baseVal = (resolvedBase.colors as unknown as Record<string, string>)[key] ?? '#888'
                     const current = state.colorOverrides[key] ?? baseVal
                     const overridden = !!state.colorOverrides[key]
                     return (

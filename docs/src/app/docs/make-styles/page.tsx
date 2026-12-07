@@ -12,7 +12,7 @@ export default function MakeStylesPage() {
       </p>
 
       <h2 className="mt-8 mb-3 text-xl font-semibold text-zinc-50">Signature</h2>
-      <CodeBlock language="ts" code={`function makeStyles<T extends StyleSheet.NamedStyles<T>>(
+      <CodeBlock language="ts" code={`function makeStyles<T extends NamedStyles<T>>(
   factory: (theme: ResolvedTheme) => T
 ): () => T`} />
 

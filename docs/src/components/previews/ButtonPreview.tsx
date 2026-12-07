@@ -50,14 +50,14 @@ export default function ButtonPreview() {
         </View>
       </Preview>
 
-      <Preview title="Icon only" code={`<Button iconOnly iconLeft={<Ionicons name="add" size={20} color="#000" />} />
-<Button iconOnly variant="outline" iconLeft={<Ionicons name="close" size={18} color="#fafafa" />} />
-<Button iconOnly rounded iconLeft={<Ionicons name="heart" size={18} color="#000" />} />`}>
+      <Preview title="Icon only" code={`<Button iconOnly accessibilityLabel="Add" iconLeft={<Ionicons name="add" size={20} color="#000" />} />
+<Button iconOnly variant="outline" accessibilityLabel="Close" iconLeft={<Ionicons name="close" size={18} color="#fafafa" />} />
+<Button iconOnly rounded accessibilityLabel="Like" iconLeft={<Ionicons name="heart" size={18} color="#000" />} />`}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button iconOnly iconLeft={<Ionicons name="add" size={20} color="#000" />} />
-          <Button iconOnly variant="outline" iconLeft={<Ionicons name="close" size={18} color="#fafafa" />} />
-          <Button iconOnly rounded iconLeft={<Ionicons name="heart" size={18} color="#000" />} />
-          <Button iconOnly rounded variant="destructive" iconLeft={<Ionicons name="trash" size={18} color="#fff" />} />
+          <Button iconOnly accessibilityLabel="Add" iconLeft={<Ionicons name="add" size={20} color="#000" />} />
+          <Button iconOnly variant="outline" accessibilityLabel="Close" iconLeft={<Ionicons name="close" size={18} color="#fafafa" />} />
+          <Button iconOnly rounded accessibilityLabel="Like" iconLeft={<Ionicons name="heart" size={18} color="#000" />} />
+          <Button iconOnly rounded variant="destructive" accessibilityLabel="Delete" iconLeft={<Ionicons name="trash" size={18} color="#fff" />} />
         </View>
       </Preview>
 

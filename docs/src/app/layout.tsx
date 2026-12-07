@@ -1,3 +1,4 @@
+import '../lib/raf-polyfill'
 import type { Metadata } from 'next'
 import './globals.css'
 

@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { View } from 'react-native'
 import { Preview } from './shared/Preview'
 import { OnboardingScreen } from '../../../../packages/registry/components/onboarding-screen/onboarding-screen'
-import { Icon } from '@native-mate/core'
+import { Ionicons } from '@expo/vector-icons'
 
 const slides = [
   { title: 'Copy, not install', description: 'Component source lives in your project — no black-box dependency to fight with.' },
@@ -11,10 +11,10 @@ const slides = [
   { title: 'Built for React Native', description: 'Native gestures, Reanimated animations, and accessibility baked in.' },
 ]
 
-function SlideIcon({ name }: { name: string }) {
+function SlideIcon({ name }: { name: React.ComponentProps<typeof Ionicons>['name'] }) {
   return (
     <View style={{ width: 160, height: 160, borderRadius: 80, backgroundColor: '#6366f122', alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={name} size={64} color="primary" />
+      <Ionicons name={name} size={64} color="#6366f1" />
     </View>
   )
 }
@@ -46,7 +46,7 @@ const [index, setIndex] = useState(0)
 />`}>
           <View style={{ width: 320, height: 420, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#27272a' }}>
             <OnboardingScreen
-              image={<SlideIcon name={['copy-outline', 'color-palette-outline', 'phone-portrait-outline'][index]} />}
+              image={<SlideIcon name={['copy-outline', 'color-palette-outline', 'phone-portrait-outline'][index] as React.ComponentProps<typeof Ionicons>['name']} />}
               title={slides[index].title}
               description={slides[index].description}
               index={index}

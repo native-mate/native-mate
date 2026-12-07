@@ -8,7 +8,7 @@ import { PreviewWrapper } from '../PreviewWrapper'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import { useTheme as _useTheme } from '@native-mate/core'
 import type { ThemePreset } from '@native-mate/core'
-const useTheme = _useTheme as () => { colors: Record<string, string> }
+const useTheme = _useTheme as unknown as () => { colors: Record<string, string> }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const c = <T,>(x: T) => x as React.FC<any>

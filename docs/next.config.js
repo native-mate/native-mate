@@ -4,10 +4,6 @@ const webpack = require('webpack')
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  typescript: {
-    // Next.js 16 uses React 19 types; project uses @types/react 18. Mismatch is harmless.
-    ignoreBuildErrors: true,
-  },
   // Turbopack config for Next.js 16+ (replaces webpack aliases/extensions)
   turbopack: {
     resolveAlias: {
@@ -22,13 +18,23 @@ const nextConfig = {
     ],
   },
   // Keep webpack config as fallback (used when --webpack flag is passed)
-  webpack: (config) => {
+  webpack: (config, { isServer }) => {
     // Define React Native globals
     config.plugins.push(
       new webpack.DefinePlugin({
         __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production'),
       })
     )
+    if (!isServer) {
+      // expo-font 58 imports node:async_hooks for SSR only (guarded by
+      // `typeof window`); stub it out of the client bundle.
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(/^node:async_hooks$/, (r) => {
+          r.request = 'async_hooks'
+        })
+      )
+      config.resolve.fallback = { ...(config.resolve.fallback || {}), async_hooks: false }
+    }
     config.resolve.alias = {
       ...(config.resolve.alias || {}),
       'react-native$': 'react-native-web',
