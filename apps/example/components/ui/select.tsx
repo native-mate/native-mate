@@ -1,5 +1,5 @@
-// native-mate: select@0.1.0 | hash:01674dd4eefd3b27
-import React, { useState, useMemo, useCallback } from 'react'
+// native-mate: select@0.4.0 | hash:f384d9cd6accfcf2
+import React, { useState, useMemo, useCallback, useImperativeHandle } from 'react'
 import { View, Pressable, FlatList, TextInput, ActivityIndicator, SectionList } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import Animated, {
@@ -8,13 +8,19 @@ import Animated, {
   withTiming,
   interpolate,
 } from 'react-native-reanimated'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
+import {
+  useTheme,
+  useMotion,
+  withAlpha,
+  Text,
+  makeStyles,
+  resolveError,
+  useHaptics,
+  useStrings,
+} from '@native-mate/core'
 import { Sheet } from './sheet'
 import { Checkbox } from './checkbox'
-import type { SelectProps, MultiSelectProps, SelectOption } from './select.types'
-
-let Haptics: any = null
-try { Haptics = require('expo-haptics') } catch {}
+import type { SelectProps, MultiSelectProps, SelectOption, SelectHandle } from './select.types'
 
 const heightMap = { sm: 36, md: 44, lg: 52 }
 const fontMap = { sm: 13, md: 15, lg: 17 }
@@ -77,8 +83,9 @@ const useStyles = makeStyles((theme) => ({
 // ── Arrow icon ────────────────────────────────────────────────────
 
 function ChevronIcon({ open, color }: { open: boolean; color: string }) {
+  const motion = useMotion()
   const rot = useSharedValue(0)
-  React.useEffect(() => { rot.value = withTiming(open ? 1 : 0, { duration: 200 }) }, [open])
+  React.useEffect(() => { rot.value = withTiming(open ? 1 : 0, motion.timing('normal')) }, [open])
   const style = useAnimatedStyle(() => ({
     transform: [{ rotate: `${interpolate(rot.value, [0, 1], [0, 180])}deg` }],
   }))
@@ -91,7 +98,7 @@ function ChevronIcon({ open, color }: { open: boolean; color: string }) {
 
 // ── Single Select ─────────────────────────────────────────────────
 
-export const Select: React.FC<SelectProps> = ({
+export const Select = React.forwardRef<SelectHandle, SelectProps>(({
   options,
   groups,
   value,
@@ -104,14 +111,25 @@ export const Select: React.FC<SelectProps> = ({
   required = false,
   clearable = false,
   searchable = false,
-  searchPlaceholder = 'Search...',
+  searchPlaceholder,
   loading = false,
   size = 'md',
-}) => {
+  haptic = true,
+}, ref) => {
   const theme = useTheme()
   const styles = useStyles()
+  const strings = useStrings()
+  const haptics = useHaptics()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+
+  useImperativeHandle(ref, () => ({
+    open: () => setOpen(true),
+    close: () => setOpen(false),
+  }), [])
+
+  const { hasError, message: errorText } = resolveError(error)
+  const resolvedSearchPlaceholder = searchPlaceholder ?? strings.search
 
   const allOptions: SelectOption[] = useMemo(() => {
     if (groups) return groups.flatMap((g) => g.options)
@@ -137,20 +155,20 @@ export const Select: React.FC<SelectProps> = ({
 
   const handleOpen = useCallback(() => {
     if (disabled) return
-    Haptics?.impactAsync(Haptics?.ImpactFeedbackStyle?.Light)
+    haptics.trigger(haptic)
     setQuery('')
     setOpen(true)
-  }, [disabled])
+  }, [disabled, haptic, haptics])
 
   const handleSelect = useCallback((optVal: string) => {
-    Haptics?.impactAsync(Haptics?.ImpactFeedbackStyle?.Light)
+    haptics.trigger(haptic)
     onChange(optVal)
     setOpen(false)
-  }, [onChange])
+  }, [onChange, haptic, haptics])
 
   const triggerH = heightMap[size]
   const triggerFs = fontMap[size]
-  const borderColor = error ? theme.colors.destructive : theme.colors.border
+  const borderColor = hasError ? theme.colors.destructive : theme.colors.border
 
   const renderOption = useCallback(({ item }: { item: SelectOption }) => (
     <Pressable
@@ -213,14 +231,14 @@ export const Select: React.FC<SelectProps> = ({
         </View>
       </Pressable>
 
-      {error && <Text variant="caption" style={styles.error}>{error}</Text>}
-      {!error && hint && <Text variant="caption" style={styles.hint}>{hint}</Text>}
+      {errorText && <Text variant="caption" style={styles.error}>{errorText}</Text>}
+      {!hasError && hint && <Text variant="caption" style={styles.hint}>{hint}</Text>}
 
-      <Sheet visible={open} onClose={() => setOpen(false)} title={label}>
+      <Sheet visible={open} onClose={() => setOpen(false)} title={label} height={snapHeight}>
         {searchable && (
           <TextInput
             style={styles.searchBar}
-            placeholder={searchPlaceholder}
+            placeholder={resolvedSearchPlaceholder}
             placeholderTextColor={theme.colors.muted}
             value={query}
             onChangeText={setQuery}
@@ -260,7 +278,9 @@ export const Select: React.FC<SelectProps> = ({
       </Sheet>
     </View>
   )
-}
+})
+
+Select.displayName = 'Select'
 
 // ── Multi Select ──────────────────────────────────────────────────
 
@@ -276,14 +296,20 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   required = false,
   clearable = false,
   searchable = false,
-  searchPlaceholder = 'Search...',
+  searchPlaceholder,
   maxSelections,
   size = 'md',
+  haptic = true,
 }) => {
   const theme = useTheme()
   const styles = useStyles()
+  const strings = useStrings()
+  const haptics = useHaptics()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+
+  const { hasError, message: errorText } = resolveError(error)
+  const resolvedSearchPlaceholder = searchPlaceholder ?? strings.search
 
   const selectedOptions = options.filter((o) => value.includes(o.value))
 
@@ -294,17 +320,17 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   }, [options, query])
 
   const toggleOption = useCallback((optVal: string) => {
-    Haptics?.impactAsync(Haptics?.ImpactFeedbackStyle?.Light)
+    haptics.trigger(haptic)
     if (value.includes(optVal)) {
       onChange(value.filter((v) => v !== optVal))
     } else {
       if (maxSelections && value.length >= maxSelections) return
       onChange([...value, optVal])
     }
-  }, [value, onChange, maxSelections])
+  }, [value, onChange, maxSelections, haptic, haptics])
 
   const triggerH = heightMap[size]
-  const borderColor = error ? theme.colors.destructive : theme.colors.border
+  const borderColor = hasError ? theme.colors.destructive : theme.colors.border
 
   return (
     <View style={styles.wrapper}>
@@ -325,7 +351,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
           {selectedOptions.length > 0 ? (
             <View style={styles.chipRow}>
               {selectedOptions.map((opt) => (
-                <View key={opt.value} style={[styles.chip, { backgroundColor: theme.colors.primary + '20' }]}>
+                <View key={opt.value} style={[styles.chip, { backgroundColor: withAlpha(theme.colors.primary, 0.13) }]}>
                   <Text variant="caption" style={{ color: theme.colors.primary }}>{opt.label}</Text>
                   <Pressable onPress={() => toggleOption(opt.value)} hitSlop={6}>
                     <Ionicons name="close" size={12} color={theme.colors.primary} />
@@ -347,14 +373,14 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         </View>
       </Pressable>
 
-      {error && <Text variant="caption" style={styles.error}>{error}</Text>}
-      {!error && hint && <Text variant="caption" style={styles.hint}>{hint}</Text>}
+      {errorText && <Text variant="caption" style={styles.error}>{errorText}</Text>}
+      {!hasError && hint && <Text variant="caption" style={styles.hint}>{hint}</Text>}
 
       <Sheet visible={open} onClose={() => setOpen(false)} title={label}>
         {searchable && (
           <TextInput
             style={styles.searchBar}
-            placeholder={searchPlaceholder}
+            placeholder={resolvedSearchPlaceholder}
             placeholderTextColor={theme.colors.muted}
             value={query}
             onChangeText={setQuery}

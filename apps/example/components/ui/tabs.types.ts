@@ -1,4 +1,4 @@
-// native-mate: tabs@0.1.0 | hash:55174e3658eda176
+// native-mate: tabs@0.1.1 | hash:55174e3658eda176
 import type React from 'react'
 import type { StyleProp, ViewStyle } from 'react-native'
 

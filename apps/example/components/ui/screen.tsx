@@ -1,4 +1,4 @@
-// native-mate: screen@0.1.0 | hash:3a4e461df6c1709e
+// native-mate: screen@0.1.1 | hash:b95e9e2945502154
 import React from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTheme } from '@native-mate/core'

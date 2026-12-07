@@ -1,4 +1,4 @@
-// native-mate: switch@0.1.0 | hash:0fecaeb45489a36a
+// native-mate: switch@0.4.1 | hash:5d3ba154e66aac84
 import React, { useCallback } from 'react'
 import { Pressable, View, ActivityIndicator } from 'react-native'
 import Animated, {
@@ -7,11 +7,8 @@ import Animated, {
   withSpring,
   interpolateColor,
 } from 'react-native-reanimated'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
+import { useTheme, Text, makeStyles, readableOn, useHaptics, useDirection } from '@native-mate/core'
 import type { SwitchProps } from './switch.types'
-
-let Haptics: any = null
-try { Haptics = require('expo-haptics') } catch {}
 
 const sizeMap = {
   sm: { trackW: 38, trackH: 22, thumb: 16, padding: 3 },
@@ -41,8 +38,16 @@ export const Switch: React.FC<SwitchProps> = ({
 }) => {
   const theme = useTheme()
   const styles = useStyles()
+  const haptics = useHaptics()
+  // `sign` is 1 in LTR, -1 in RTL. Plain number, so the worklet below can
+  // safely close over it.
+  const { sign } = useDirection()
   const cfg = sizeMap[size]
-  const activeColor = color ?? theme.colors.success ?? '#22c55e'
+  const activeColor = color ?? theme.colors.success
+  // The thumb rides the filled track, whose color is either a caller-supplied
+  // accent or the success token — neither has a paired `on*` token, so the
+  // legible foreground is computed from the fill itself.
+  const thumbColor = readableOn(activeColor)
 
   const progress = useSharedValue(value ? 1 : 0)
 
@@ -50,23 +55,27 @@ export const Switch: React.FC<SwitchProps> = ({
     progress.value = withSpring(value ? 1 : 0, { mass: 0.4, damping: 14, stiffness: 200 })
   }, [value])
 
+  // `translateX` is a physical axis that RN never mirrors, so the thumb's travel
+  // is signed by hand — off sits at the start edge and on at the end edge in
+  // both directions.
   const thumbStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: progress.value * (cfg.trackW - cfg.thumb - cfg.padding * 2) }],
+    transform: [{ translateX: sign * progress.value * (cfg.trackW - cfg.thumb - cfg.padding * 2) }],
   }))
 
+  // Hoisted out of the worklet: a `theme.…` read inside one copies the entire
+  // theme object to the UI thread on every evaluation. Only this plain string
+  // array crosses the boundary now.
+  const trackRange = [theme.colors.border, activeColor]
+
   const trackStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      progress.value,
-      [0, 1],
-      [theme.colors.border, activeColor],
-    ),
+    backgroundColor: interpolateColor(progress.value, [0, 1], trackRange),
   }))
 
   const handlePress = useCallback(() => {
     if (disabled || loading) return
-    if (haptic && Haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    haptics.trigger(haptic)
     onValueChange(!value)
-  }, [disabled, loading, value, onValueChange, haptic])
+  }, [disabled, loading, value, onValueChange, haptic, haptics])
 
   const switchEl = (
     <Animated.View
@@ -87,10 +96,10 @@ export const Switch: React.FC<SwitchProps> = ({
           width: cfg.thumb,
           height: cfg.thumb,
           borderRadius: cfg.thumb / 2,
-          backgroundColor: '#fff',
+          backgroundColor: thumbColor,
           alignItems: 'center',
           justifyContent: 'center',
-          marginLeft: value ? cfg.trackW - cfg.thumb - cfg.padding * 2 : 0,
+          marginStart: value ? cfg.trackW - cfg.thumb - cfg.padding * 2 : 0,
         }}>
           <ActivityIndicator size={cfg.thumb * 0.55} color={activeColor} />
         </View>
@@ -101,7 +110,8 @@ export const Switch: React.FC<SwitchProps> = ({
               width: cfg.thumb,
               height: cfg.thumb,
               borderRadius: cfg.thumb / 2,
-              backgroundColor: '#fff',
+              // Thumb sits on the filled track — contrast-picked against it.
+              backgroundColor: thumbColor,
               borderWidth: 0.5,
               borderColor: 'rgba(0,0,0,0.08)',
               shadowColor: '#000',

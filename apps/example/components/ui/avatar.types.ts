@@ -1,4 +1,4 @@
-// native-mate: avatar@0.1.0 | hash:b281fe1c3d36a186
+// native-mate: avatar@0.3.0 | hash:e3f9221e7ad736d1
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away'
 
@@ -11,6 +11,7 @@ export interface AvatarProps {
   shape?: 'circle' | 'square'
   color?: string
   accessibilityLabel?: string
+  testID?: string
 }
 
 export interface AvatarGroupProps {
@@ -18,4 +19,5 @@ export interface AvatarGroupProps {
   size?: AvatarSize
   max?: number
   spacing?: number
+  testID?: string
 }

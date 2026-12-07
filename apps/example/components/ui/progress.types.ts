@@ -1,9 +1,9 @@
-// native-mate: progress@0.1.0 | hash:8c20efa7aaecbcbe
+// native-mate: progress@0.4.1 | hash:50559c8d671e2dc9
 export type ProgressVariant = 'linear' | 'circular'
 export type ProgressSize = 'sm' | 'md' | 'lg'
 
 export interface ProgressProps {
-  value: number
+  value?: number
   variant?: ProgressVariant
   size?: ProgressSize
   color?: string
@@ -12,6 +12,5 @@ export interface ProgressProps {
   label?: string
   indeterminate?: boolean
   animated?: boolean
-  striped?: boolean
   accessibilityLabel?: string
 }

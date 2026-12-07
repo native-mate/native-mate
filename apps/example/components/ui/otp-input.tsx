@@ -1,5 +1,5 @@
-// native-mate: otp-input@0.1.0 | hash:adef6f2c69dd8c8f
-import React, { useRef, useState, useEffect, useCallback } from 'react'
+// native-mate: otp-input@0.5.3 | hash:22cb14e6beb4fdbd
+import React, { useRef, useState, useEffect, useCallback, useImperativeHandle } from 'react'
 import { View, TextInput, Pressable } from 'react-native'
 import Animated, {
   useSharedValue,
@@ -8,12 +8,22 @@ import Animated, {
   withSequence,
   withRepeat,
   interpolateColor,
+  cancelAnimation,
 } from 'react-native-reanimated'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
-import type { OTPInputProps } from './otp-input.types'
-
-let Haptics: any = null
-try { Haptics = require('expo-haptics') } catch {}
+import {
+  useTheme,
+  useMotion,
+  withAlpha,
+  Text,
+  makeStyles,
+  fontStyle,
+  resolveError,
+  resolveHaptic,
+  useHaptics,
+  useStrings,
+  deprecatedProp,
+} from '@native-mate/core'
+import type { OTPInputProps, OTPInputHandle } from './otp-input.types'
 
 const useStyles = makeStyles((theme) => ({
   wrapper: { gap: theme.spacing.sm },
@@ -33,6 +43,7 @@ function Cell({
   success,
   variant,
   secure,
+  testID,
 }: {
   char: string
   isActive: boolean
@@ -41,63 +52,79 @@ function Cell({
   success: boolean
   variant: 'box' | 'underline' | 'rounded'
   secure: boolean
+  testID?: string
 }) {
   const theme = useTheme()
+  const motion = useMotion()
 
   // Cursor blink
   const cursorOpacity = useSharedValue(isActive ? 1 : 0)
   useEffect(() => {
     if (isActive) {
-      cursorOpacity.value = withRepeat(
-        withSequence(
-          withTiming(1, { duration: 0 }),
-          withTiming(1, { duration: 500 }),
-          withTiming(0, { duration: 200 }),
-          withTiming(0, { duration: 300 }),
-        ),
-        -1,
-        false,
-      )
+      if (motion.reduced) {
+        // Decorative-only loop: leave the cursor visible and steady instead of blinking.
+        cursorOpacity.value = 1
+      } else {
+        cursorOpacity.value = withRepeat(
+          withSequence(
+            withTiming(1, { duration: 0 }),
+            withTiming(1, { duration: 500 }),
+            withTiming(0, { duration: 200 }),
+            withTiming(0, { duration: 300 }),
+          ),
+          motion.loops(-1),
+          false,
+        )
+      }
     } else {
-      cursorOpacity.value = withTiming(0, { duration: 100 })
+      cursorOpacity.value = withTiming(0, motion.timing('fast'))
     }
-  }, [isActive])
+    return () => cancelAnimation(cursorOpacity)
+  }, [isActive, motion])
 
   // Border/bg color animation
   const borderAnim = useSharedValue(0)
   useEffect(() => {
     borderAnim.value = withTiming(
       error ? 2 : success ? 3 : isActive ? 1 : isFilled ? 0.5 : 0,
-      { duration: 180 }
+      motion.timing('normal')
     )
-  }, [isActive, isFilled, error, success])
+  }, [isActive, isFilled, error, success, motion])
 
+  // Hoisted out of the worklets below: a `theme.…` read inside a worklet copies
+  // the entire theme object to the UI thread on every evaluation. Only plain
+  // strings (and one string array) cross the boundary now.
+  const restingBorder = theme.colors.border
+  const borderColorRange = [
+    restingBorder,
+    theme.colors.onSurface ?? restingBorder,
+    theme.colors.primary,
+    theme.colors.destructive,
+    theme.colors.success,
+  ]
+  const underlineColor = error
+    ? theme.colors.destructive
+    : success
+    ? theme.colors.success
+    : isActive
+    ? theme.colors.primary
+    : restingBorder
+
+  // Both worklets return the same key from every branch — Reanimated never
+  // resets a key it stops receiving. Only one of the two styles is ever applied
+  // to the cell (see `isUnderline` below), so the unused branch's resting
+  // `theme.colors.border` — the very value the static container style already
+  // paints — is visually a no-op.
   const borderAnimStyle = useAnimatedStyle(() => {
-    if (variant === 'underline') return {}
+    if (variant === 'underline') return { borderColor: restingBorder }
     return {
-      borderColor: error
-        ? theme.colors.destructive
-        : success
-        ? '#22c55e'
-        : isActive
-        ? theme.colors.primary
-        : isFilled
-        ? theme.colors.onSurface ?? theme.colors.border
-        : theme.colors.border,
+      borderColor: interpolateColor(borderAnim.value, [0, 0.5, 1, 2, 3], borderColorRange),
     }
   })
 
   const underlineBorderStyle = useAnimatedStyle(() => {
-    if (variant !== 'underline') return {}
-    return {
-      borderBottomColor: error
-        ? theme.colors.destructive
-        : success
-        ? '#22c55e'
-        : isActive
-        ? theme.colors.primary
-        : theme.colors.border,
-    }
+    if (variant !== 'underline') return { borderBottomColor: restingBorder }
+    return { borderBottomColor: underlineColor }
   })
 
   const cursorStyle = useAnimatedStyle(() => ({ opacity: cursorOpacity.value }))
@@ -123,13 +150,20 @@ function Cell({
         alignItems: 'center' as const,
         justifyContent: 'center' as const,
         borderColor: theme.colors.border,
-        backgroundColor: isActive ? theme.colors.primary + '0D' : theme.colors.background,
+        backgroundColor: isActive ? withAlpha(theme.colors.primary, 0.05) : theme.colors.background,
       }
 
   const displayChar = isFilled && secure ? '●' : char
 
   return (
-    <Animated.View style={[containerStyle, isUnderline ? underlineBorderStyle : borderAnimStyle]}>
+    <Animated.View
+      style={[containerStyle, isUnderline ? underlineBorderStyle : borderAnimStyle]}
+      testID={testID}
+      // The real (offscreen) TextInput carries the accessible value; the cells
+      // are a purely visual mirror and would otherwise be read out as noise.
+      accessibilityElementsHidden={true}
+      importantForAccessibility="no-hide-descendants"
+    >
       {isFilled ? (
         <Text variant="title" style={{ fontSize: isRounded ? 20 : 22, letterSpacing: 0 }}>
           {displayChar}
@@ -148,13 +182,13 @@ function Cell({
 
 // ── OTPInput ──────────────────────────────────────────────────────
 
-export const OTPInput: React.FC<OTPInputProps> = ({
+export const OTPInput = React.forwardRef<OTPInputHandle, OTPInputProps>(({
   length = 6,
   value,
   onChange,
   onComplete,
   error = false,
-  errorMessage,
+  errorMessage: errorMessageProp,
   success = false,
   disabled = false,
   loading = false,
@@ -165,19 +199,36 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   hint,
   resend = false,
   resendCooldown = 30,
+  initialCooldown = 0,
   onResend,
   haptic = true,
-}) => {
+  accessibilityLabel,
+  testID,
+}, ref) => {
   const theme = useTheme()
   const styles = useStyles()
-  const inputRef = useRef<TextInput>(null)
+  const strings = useStrings()
+  const haptics = useHaptics()
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
+
+  // `error` used to be a boolean paired with `errorMessage`; it now carries the
+  // message itself. `errorMessage` still wins for one minor so existing call
+  // sites keep rendering their copy.
+  const { hasError, message } = resolveError(error)
+  const errorText = errorMessageProp !== undefined
+    ? deprecatedProp('errorMessage', 'error', errorMessageProp)
+    : message
+
+  // Resolved once, outside every callback: `false`/`'none'` means silent.
+  const hapticsWanted = resolveHaptic(haptic) !== null
   const [focused, setFocused] = useState(false)
-  const [cooldown, setCooldown] = useState(0)
+  // Seeded once: a code is typically already in flight when this mounts.
+  const [cooldown, setCooldown] = useState(() => Math.max(0, initialCooldown))
 
   // Shake on error
   const shakeAnim = useSharedValue(0)
   useEffect(() => {
-    if (error) {
+    if (hasError) {
       shakeAnim.value = withSequence(
         withTiming(-8, { duration: 50 }),
         withTiming(8, { duration: 50 }),
@@ -185,23 +236,37 @@ export const OTPInput: React.FC<OTPInputProps> = ({
         withTiming(6, { duration: 50 }),
         withTiming(0, { duration: 50 }),
       )
-      if (haptic && Haptics) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+      if (hapticsWanted) haptics.notify('error')
     }
-  }, [error])
+  }, [hasError])
 
   // Success haptic
   useEffect(() => {
-    if (success && haptic && Haptics) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    if (success && hapticsWanted) {
+      haptics.notify('success')
     }
   }, [success])
 
-  // Resend cooldown timer
+  // Resend cooldown timer — driven off a deadline timestamp so backgrounding
+  // the app can't drift the count (a chained setTimeout would lose time
+  // while suspended).
+  const cooldownDeadline = useRef<number | null>(null)
   useEffect(() => {
-    if (cooldown <= 0) return
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000)
-    return () => clearTimeout(t)
-  }, [cooldown])
+    if (cooldown <= 0) {
+      cooldownDeadline.current = null
+      return
+    }
+    cooldownDeadline.current = Date.now() + cooldown * 1000
+    const tick = () => {
+      const deadline = cooldownDeadline.current
+      if (deadline == null) return
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setCooldown(remaining)
+    }
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cooldown > 0])
 
   const handleChange = useCallback((text: string) => {
     const clean = type === 'numeric'
@@ -209,10 +274,16 @@ export const OTPInput: React.FC<OTPInputProps> = ({
       : text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, length)
     onChange(clean)
     if (clean.length === length) {
-      if (haptic && Haptics) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      if (hapticsWanted) haptics.notify('success')
       onComplete?.(clean)
     }
-  }, [length, type, onChange, onComplete, haptic])
+  }, [length, type, onChange, onComplete, hapticsWanted, haptics])
+
+  useImperativeHandle(ref, () => ({
+    focus: () => inputRef.current?.focus(),
+    blur: () => inputRef.current?.blur(),
+    clear: () => onChange(''),
+  }), [onChange])
 
   const handleResend = useCallback(() => {
     onChange('')
@@ -225,7 +296,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   }))
 
   return (
-    <View style={styles.wrapper}>
+    <View style={styles.wrapper} testID={testID}>
       <Pressable
         onPress={() => !disabled && inputRef.current?.focus()}
         style={{ alignItems: 'center' }}
@@ -237,10 +308,11 @@ export const OTPInput: React.FC<OTPInputProps> = ({
               char={value[i] ?? ''}
               isActive={focused && i === value.length && !disabled}
               isFilled={i < value.length}
-              error={error}
+              error={hasError}
               success={success && value.length === length}
               variant={variant}
               secure={secure}
+              testID={testID ? `${testID}-cell-${i}` : undefined}
             />
           ))}
         </Animated.View>
@@ -251,37 +323,62 @@ export const OTPInput: React.FC<OTPInputProps> = ({
         value={value}
         onChangeText={handleChange}
         keyboardType={type === 'numeric' ? 'number-pad' : 'default'}
+        autoCapitalize={type === 'alphanumeric' ? 'characters' : 'none'}
         maxLength={length}
         style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }}
         editable={!disabled && !loading}
         autoFocus={autoFocus}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        accessibilityLabel={`${length}-digit verification code`}
+        accessibilityLabel={accessibilityLabel ?? strings.verificationCode}
+        // The visible cells are hidden from the reader (see Cell), so this
+        // input is the whole field as far as VoiceOver/TalkBack are concerned:
+        // it carries the label, the hint naming the expected length, and the
+        // value. It must stay reachable — never `accessibilityElementsHidden`.
+        accessibilityHint={
+          type === 'numeric'
+            ? `Enter the ${length}-digit code`
+            : `Enter the ${length}-character code`
+        }
+        accessibilityValue={{ text: value.split('').join(' ') }}
+        // Announce each digit as it lands, without interrupting the user.
+        accessibilityLiveRegion="polite"
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
+        testID={testID ? `${testID}-input` : undefined}
       />
 
-      {errorMessage && error && (
-        <Text variant="caption" style={styles.error}>{errorMessage}</Text>
+      {errorText && hasError && (
+        // A wrong code has to interrupt whatever is being read: assertive, and
+        // announced as an alert rather than as another caption.
+        <Text
+          variant="caption"
+          style={styles.error}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          {errorText}
+        </Text>
       )}
-      {!error && hint && (
+      {!hasError && hint && (
         <Text variant="caption" style={styles.hint}>{hint}</Text>
       )}
 
       {resend && (
         <View style={styles.resendRow}>
-          <Text variant="caption" muted>Didn't receive the code?</Text>
+          <Text variant="caption" muted>{strings.resendPrompt}</Text>
           <Pressable onPress={handleResend} disabled={cooldown > 0}>
             <Text variant="caption" style={{
               color: cooldown > 0 ? theme.colors.muted : theme.colors.primary,
-              fontWeight: '600',
+              ...fontStyle(theme.typography, 'semibold'),
             }}>
-              {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend'}
+              {cooldown > 0 ? strings.resendIn(cooldown) : strings.resend}
             </Text>
           </Pressable>
         </View>
       )}
     </View>
   )
-}
+})
+
+OTPInput.displayName = 'OTPInput'

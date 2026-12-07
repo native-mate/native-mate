@@ -1,4 +1,4 @@
-// native-mate: spinner@0.1.0 | hash:a9d973e75b3941da
+// native-mate: spinner@0.2.2 | hash:a9d973e75b3941da
 import type { StyleProp, ViewStyle } from 'react-native'
 
 export type SpinnerVariant = 'circle' | 'dots' | 'pulse'

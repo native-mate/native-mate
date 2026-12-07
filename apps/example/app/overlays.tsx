@@ -235,7 +235,7 @@ export default function OverlaysScreen() {
             description="Are you sure you want to proceed? This action cannot be undone."
             showCloseButton
             actions={[
-              { label: 'Cancel', onPress: () => setModalVisible(false), variant: 'outline' },
+              { label: 'Cancel', onPress: () => setModalVisible(false), variant: 'default' },
               { label: 'Confirm', onPress: () => {
                 setModalVisible(false)
                 toast.show({ message: 'Action confirmed', variant: 'success', duration: 2000 })

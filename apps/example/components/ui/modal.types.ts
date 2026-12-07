@@ -1,4 +1,4 @@
-// native-mate: modal@0.1.0 | hash:b741536e601b6ee3
+// native-mate: modal@0.4.2 | hash:fd8e8aa076cfa050
 import type React from 'react'
 
 export interface ModalAction {
@@ -20,4 +20,12 @@ export interface ModalProps {
   dismissible?: boolean
   /** Show close (×) button in header */
   showCloseButton?: boolean
+  /**
+   * Ref to the control that opened the modal (usually the trigger `Pressable`).
+   * When the modal finishes closing, screen-reader focus is sent back to it via
+   * `AccessibilityInfo.setAccessibilityFocus`, instead of being dropped at the
+   * top of the screen. Native-only and fully guarded — a missing ref, web, or an
+   * unavailable API is a silent no-op.
+   */
+  returnFocusRef?: React.RefObject<any> | null
 }

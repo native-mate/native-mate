@@ -30,9 +30,9 @@ export default function ListsShowcaseScreen() {
   ])
 
   const segments = [
-    { label: 'Settings', value: 'settings' },
-    { label: 'Notifications', value: 'notifications' },
-    { label: 'Activity', value: 'activity' },
+    { label: 'Settings', key: 'settings' },
+    { label: 'Notifications', key: 'notifications' },
+    { label: 'Activity', key: 'activity' },
   ]
 
   const chips = [
@@ -43,9 +43,9 @@ export default function ListsShowcaseScreen() {
   ]
 
   const viewModes = [
-    { label: 'Grid', value: 'grid', icon: 'grid-outline' },
-    { label: 'List', value: 'list', icon: 'list-outline' },
-    { label: 'Compact', value: 'compact', icon: 'menu-outline' },
+    { label: 'Grid', key: 'grid', icon: <Icon name="grid-outline" size={16} /> },
+    { label: 'List', key: 'list', icon: <Icon name="list-outline" size={16} /> },
+    { label: 'Compact', key: 'compact', icon: <Icon name="menu-outline" size={16} /> },
   ]
 
   const handleChipPress = (value: string) => {
@@ -92,12 +92,12 @@ export default function ListsShowcaseScreen() {
             <CardContent>
               <SegmentedControl
                 segments={segments}
-                value={activeSegment}
+                selectedKey={activeSegment}
                 onChange={setActiveSegment}
               />
               <View style={{ marginTop: 12, padding: 12, borderRadius: 8, backgroundColor: theme.colors.muted + '15' }}>
                 <Text variant="bodySmall" color="muted">
-                  Active tab: {segments.find((s) => s.value === activeSegment)?.label}
+                  Active tab: {segments.find((s) => s.key === activeSegment)?.label}
                 </Text>
               </View>
             </CardContent>
@@ -205,7 +205,7 @@ export default function ListsShowcaseScreen() {
               />
               <View style={{ marginTop: 12 }}>
                 <Text variant="caption" color="muted">
-                  Current view: {viewModes.find((v) => v.value === viewMode)?.label}
+                  Current view: {viewModes.find((v) => v.key === viewMode)?.label}
                 </Text>
               </View>
             </CardContent>
@@ -221,7 +221,15 @@ export default function ListsShowcaseScreen() {
                 notifications.map((notification) => (
                   <SwipeableRow
                     key={notification.id}
-                    onDelete={() => handleDeleteNotification(notification.id)}
+                    rightActions={[
+                      {
+                        label: 'Delete',
+                        icon: <Icon name="trash-outline" size={18} color={theme.colors.onDestructive} />,
+                        color: theme.colors.destructive,
+                        textColor: theme.colors.onDestructive,
+                        onPress: () => handleDeleteNotification(notification.id),
+                      },
+                    ]}
                   >
                     <ListItem
                       title={notification.title}

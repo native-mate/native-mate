@@ -1,4 +1,4 @@
-// native-mate: tag@0.1.0 | hash:71f4cd8c91d6ebc2
+// native-mate: tag@0.4.0 | hash:44879eaf2c39c422
 import React, { useCallback } from 'react'
 import { View, Pressable } from 'react-native'
 import Animated, {
@@ -9,20 +9,19 @@ import Animated, {
   interpolateColor,
 } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
+import { useTheme, Text, makeStyles, fontStyle, useHaptics } from '@native-mate/core'
 import type { TagProps, TagGroupProps, TagVariant } from './tag.types'
 
-let Haptics: any = null
-try { Haptics = require('expo-haptics') } catch {}
-
 // Each variant: [activeColor, activeBg, activeText] - used when selected
-const variantPalette: Record<TagVariant, [string, string, string]> = {
-  default:     ['',        '',           ''],  // theme-driven
-  primary:     ['#6366f1', '#6366f118', '#6366f1'],
-  success:     ['#22c55e', '#22c55e18', '#22c55e'],
-  warning:     ['#f59e0b', '#f59e0b18', '#f59e0b'],
-  destructive: ['#ef4444', '#ef444418', '#ef4444'],
-  info:        ['#3b82f6', '#3b82f618', '#3b82f6'],
+function getVariantPalette(theme: any): Record<TagVariant, [string, string, string]> {
+  return {
+    default:     ['',                     '',                          ''],  // theme-driven
+    primary:     [theme.colors.primary,     theme.colors.primary + '18',     theme.colors.primary],
+    success:     [theme.colors.success,     theme.colors.success + '18',     theme.colors.success],
+    warning:     [theme.colors.warning,     theme.colors.warning + '18',     theme.colors.warning],
+    destructive: [theme.colors.destructive, theme.colors.destructive + '18', theme.colors.destructive],
+    info:        [theme.colors.info,        theme.colors.info + '18',        theme.colors.info],
+  }
 }
 
 const sizeMap = {
@@ -31,7 +30,7 @@ const sizeMap = {
   lg: { py: 7,  px: 16, fontSize: 15, iconSize: 16, removeSize: 18 },
 }
 
-export const Tag: React.FC<TagProps> = ({
+export const Tag = React.memo<TagProps>(({
   label,
   selected = false,
   onPress,
@@ -40,13 +39,16 @@ export const Tag: React.FC<TagProps> = ({
   icon,
   disabled = false,
   size = 'md',
+  haptic = true,
   style,
+  testID,
 }) => {
   const theme = useTheme()
+  const haptics = useHaptics()
   const sz = sizeMap[size]
 
   // Resolve colors
-  const [activeColor, activeBg, activeText] = variantPalette[variant]
+  const [activeColor, activeBg, activeText] = getVariantPalette(theme)[variant]
   const resolvedActiveColor = variant === 'default' ? theme.colors.primary : activeColor
   const resolvedActiveBg    = variant === 'default' ? theme.colors.primary + '18' : activeBg
   const resolvedActiveText  = variant === 'default' ? theme.colors.primary : activeText
@@ -73,12 +75,12 @@ export const Tag: React.FC<TagProps> = ({
 
   const handlePress = useCallback(() => {
     if (disabled) return
-    Haptics?.impactAsync(Haptics?.ImpactFeedbackStyle?.Light)
+    haptics.trigger(haptic)
     scale.value = withSpring(0.94, { mass: 0.3, damping: 10 }, () => {
       scale.value = withSpring(1, { mass: 0.3, damping: 12 })
     })
     onPress?.()
-  }, [disabled, onPress])
+  }, [disabled, onPress, haptic, haptics])
 
   const handleRemove = useCallback(() => {
     if (disabled) return
@@ -96,17 +98,17 @@ export const Tag: React.FC<TagProps> = ({
       borderRadius: 9999,
       borderWidth: 1,
       paddingVertical: sz.py,
-      paddingLeft: sz.px,
-      paddingRight: onRemove ? sz.px - 4 : sz.px,
+      paddingStart: sz.px,
+      paddingEnd: onRemove ? sz.px - 4 : sz.px,
       gap: 5,
       opacity: disabled ? 0.45 : 1,
-    }, containerStyle, style]}>
+    }, containerStyle, style]} testID={testID}>
       {icon && <View style={{ opacity: selected ? 1 : 0.7 }}>{icon}</View>}
-      <Animated.Text style={[{ fontSize: sz.fontSize, fontWeight: selected ? '600' : '500', letterSpacing: 0.1 }, textStyle]}>
+      <Animated.Text style={[{ fontSize: sz.fontSize, ...fontStyle(theme.typography, selected ? 'semibold' : 'medium'), letterSpacing: 0.1 }, textStyle]}>
         {label}
       </Animated.Text>
       {onRemove && !disabled && (
-        <Pressable onPress={handleRemove} hitSlop={8}>
+        <Pressable onPress={handleRemove} hitSlop={8} testID={testID ? `${testID}-remove` : undefined}>
           <Ionicons name="close" size={sz.removeSize} color={selected ? resolvedActiveText : idleText} style={{ opacity: 0.7 }} />
         </Pressable>
       )}
@@ -120,7 +122,9 @@ export const Tag: React.FC<TagProps> = ({
       {inner}
     </Pressable>
   )
-}
+})
+
+Tag.displayName = 'Tag'
 
 export const TagGroup: React.FC<TagGroupProps> = ({
   tags,
@@ -128,6 +132,7 @@ export const TagGroup: React.FC<TagGroupProps> = ({
   selected = [],
   onChange,
   style,
+  testID,
 }) => {
   const handlePress = (label: string) => {
     if (multiSelect) {

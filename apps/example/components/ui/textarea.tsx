@@ -1,6 +1,6 @@
-// native-mate: textarea@0.1.0 | hash:c6fa3aa6d107aea2
-import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { View, TextInput, Pressable, NativeSyntheticEvent, TextInputKeyPressEventData } from 'react-native'
+// native-mate: textarea@0.5.2 | hash:a52b5460909e2475
+import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } from 'react'
+import { View, TextInput, Pressable, type TextInputProps } from 'react-native'
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -9,11 +9,15 @@ import Animated, {
   interpolateColor,
 } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
-import type { TextareaProps } from './textarea.types'
-
-let Haptics: any = null
-try { Haptics = require('expo-haptics') } catch {}
+import {
+  useTheme,
+  Text,
+  makeStyles,
+  fontStyle,
+  resolveError,
+  useHaptics,
+} from '@native-mate/core'
+import type { TextareaProps, TextareaHandle } from './textarea.types'
 
 const LINE_HEIGHT = 22
 
@@ -41,7 +45,7 @@ const useStyles = makeStyles((theme) => ({
   hint: { color: theme.colors.muted },
   error: { color: theme.colors.destructive },
   voiceBtn: {
-    marginLeft: 8,
+    marginStart: 8,
     marginTop: 2,
     width: 28,
     height: 28,
@@ -51,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }))
 
-export const Textarea: React.FC<TextareaProps> = ({
+export const Textarea = React.forwardRef<TextareaHandle, TextareaProps>(({
   label,
   error,
   hint,
@@ -68,17 +72,24 @@ export const Textarea: React.FC<TextareaProps> = ({
   voiceInput = false,
   onVoicePress,
   floatingLabel = false,
+  haptic = true,
   value,
   onChangeText,
   onFocus: onFocusProp,
   onBlur: onBlurProp,
   placeholder,
   maxLength,
+  testID,
   ...rest
-}) => {
+}, ref) => {
   const theme = useTheme()
   const styles = useStyles()
-  const inputRef = useRef<TextInput>(null)
+  const haptics = useHaptics()
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
+
+  // `hasError` (a plain boolean) is what the border worklet captures — `error`
+  // itself may be a string and must never cross into one.
+  const { hasError, message: errorText } = resolveError(error)
 
   const [focused, setFocused] = useState(false)
   const [internalValue, setInternalValue] = useState(value || '')
@@ -105,7 +116,7 @@ export const Textarea: React.FC<TextareaProps> = ({
   }, [focused, currentValue, floatingLabel])
 
   useEffect(() => {
-    if (error) {
+    if (hasError) {
       shakeAnim.value = withSequence(
         withTiming(-8, { duration: 50 }),
         withTiming(8, { duration: 50 }),
@@ -114,28 +125,49 @@ export const Textarea: React.FC<TextareaProps> = ({
         withTiming(0, { duration: 50 }),
       )
     }
-  }, [error])
+  }, [hasError])
+
+  // Hoisted OUT of the worklets below: a `theme.…` read inside a worklet copies
+  // the whole theme object to the UI thread on every evaluation. Only these
+  // plain strings/arrays cross now. They depend on `focused`/`disabled`/
+  // `readOnly` and just recompute on render, which is what we want.
+  const destructiveColor = theme.colors.destructive
+  const mutedColor = theme.colors.muted
+  const borderRange = [theme.colors.border, theme.colors.primary]
+  const labelColorRange = [mutedColor, focused ? theme.colors.primary : mutedColor]
+  const labelBackground = (disabled || readOnly) ? theme.colors.surface : theme.colors.background
 
   const containerAnimStyle = useAnimatedStyle(() => ({
-    borderColor: error
-      ? theme.colors.destructive
-      : interpolateColor(focusAnim.value, [0, 1], [theme.colors.border, theme.colors.primary]),
+    borderColor: hasError
+      ? destructiveColor
+      : interpolateColor(focusAnim.value, [0, 1], borderRange),
     transform: [{ translateX: shakeAnim.value }],
   }))
 
   const floatingLabelStyle = useAnimatedStyle(() => {
-    if (!floatingLabel) return {}
+    // Same keys from both branches — Reanimated never resets a key it stops
+    // receiving. The floating <Animated.Text> is only mounted when
+    // `floatingLabel` is true, so these resting values (unfloated position,
+    // full-size muted text) are visually a no-op.
+    if (!floatingLabel) {
+      return {
+        position: 'absolute' as const,
+        left: -2,
+        top: 4,
+        fontSize: 15,
+        color: mutedColor,
+        backgroundColor: labelBackground,
+        paddingHorizontal: 4,
+        zIndex: 10,
+      }
+    }
     return {
       position: 'absolute' as const,
       left: -2,
       top: floatAnim.value === 1 ? -22 : 4,
       fontSize: floatAnim.value === 1 ? 11 : 15,
-      color: interpolateColor(
-        floatAnim.value,
-        [0, 1],
-        [theme.colors.muted, focused ? theme.colors.primary : theme.colors.muted],
-      ),
-      backgroundColor: theme.colors.background,
+      color: interpolateColor(floatAnim.value, [0, 1], labelColorRange),
+      backgroundColor: labelBackground,
       paddingHorizontal: 4,
       zIndex: 10,
     }
@@ -167,7 +199,7 @@ export const Textarea: React.FC<TextareaProps> = ({
     }
   }, [value, onChangeText, onMention])
 
-  const handleKeyPress = useCallback((e: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
+  const handleKeyPress = useCallback((e: Parameters<NonNullable<TextInputProps['onKeyPress']>>[0]) => {
     if (submitOnEnter && e.nativeEvent.key === 'Enter') {
       // On iOS nativeEvent doesn't expose shiftKey, so submitOnEnter sends always on Enter
       onSubmit?.(currentValue)
@@ -181,18 +213,30 @@ export const Textarea: React.FC<TextareaProps> = ({
     setInputHeight(Math.min(Math.max(newHeight, minH), maxH))
   }, [minRows, maxRows])
 
+  const handleClear = useCallback(() => {
+    if (value === undefined) setInternalValue('')
+    onChangeText?.('')
+  }, [value, onChangeText])
+
+  useImperativeHandle(ref, () => ({
+    focus: () => inputRef.current?.focus(),
+    blur: () => inputRef.current?.blur(),
+    clear: handleClear,
+    isFocused: () => inputRef.current?.isFocused() ?? false,
+  }))
+
   const countColor = isAtLimit
     ? theme.colors.destructive
     : isNearLimit
-    ? '#f59e0b'
+    ? theme.colors.warning
     : theme.colors.muted
 
   return (
-    <View style={styles.wrapper}>
+    <View style={styles.wrapper} testID={testID}>
       {/* Label row (non-floating) */}
       {label && !floatingLabel && (
         <View style={styles.labelRow}>
-          <Text variant="label">
+          <Text variant="label" testID={testID ? `${testID}-label` : undefined}>
             {label}
             {required && <Text variant="label" color={theme.colors.destructive}> *</Text>}
           </Text>
@@ -205,9 +249,12 @@ export const Textarea: React.FC<TextareaProps> = ({
         { backgroundColor: (disabled || readOnly) ? theme.colors.surface : theme.colors.background },
         containerAnimStyle,
       ]}>
-        {/* Floating label */}
+        {/* Floating label. fontStyle() resolves the themed brand family (or
+            the weight fallback when no custom family is registered) — the
+            previous `fontFamily: undefined` reset white-label themes back to
+            the system font. */}
         {floatingLabel && label && (
-          <Animated.Text style={[{ fontFamily: undefined }, floatingLabelStyle]}>
+          <Animated.Text style={[fontStyle(theme.typography, 'regular'), floatingLabelStyle]}>
             {label}{required ? ' *' : ''}
           </Animated.Text>
         )}
@@ -215,6 +262,7 @@ export const Textarea: React.FC<TextareaProps> = ({
         <View style={styles.inputRow}>
           <TextInput
             ref={inputRef}
+            testID={testID ? `${testID}-input` : undefined}
             multiline
             style={[
               styles.input,
@@ -244,7 +292,7 @@ export const Textarea: React.FC<TextareaProps> = ({
           {voiceInput && (
             <Pressable
               onPress={() => {
-                Haptics?.impactAsync(Haptics?.ImpactFeedbackStyle?.Light)
+                haptics.trigger(haptic)
                 onVoicePress?.()
               }}
               style={[
@@ -261,8 +309,8 @@ export const Textarea: React.FC<TextareaProps> = ({
       {/* Bottom row: error/hint + count */}
       <View style={styles.bottomRow}>
         <View style={{ flex: 1 }}>
-          {error && <Text variant="caption" style={styles.error}>{error}</Text>}
-          {!error && hint && <Text variant="caption" style={styles.hint}>{hint}</Text>}
+          {errorText && <Text variant="caption" style={styles.error} testID={testID ? `${testID}-error` : undefined}>{errorText}</Text>}
+          {!hasError && hint && <Text variant="caption" style={styles.hint}>{hint}</Text>}
         </View>
         {showCount && (
           <Text variant="caption" style={{ color: countColor }}>
@@ -272,4 +320,6 @@ export const Textarea: React.FC<TextareaProps> = ({
       </View>
     </View>
   )
-}
+})
+
+Textarea.displayName = 'Textarea'

@@ -1,4 +1,6 @@
-// native-mate: slider@0.1.0 | hash:529004df321414ab
+// native-mate: slider@0.3.0 | hash:25ea377da5b0102e
+import type { HapticProp } from '@native-mate/core'
+
 export interface SliderProps {
   value: number
   min?: number
@@ -12,7 +14,8 @@ export interface SliderProps {
   fillColor?: string
   thumbSize?: number
   marks?: boolean
-  haptic?: boolean
+  /** `false`/`'none'` disables; `true` means `'light'`. Default: true */
+  haptic?: HapticProp
   accessibilityLabel?: string
 }
 
@@ -30,6 +33,7 @@ export interface RangeSliderProps {
   fillColor?: string
   thumbSize?: number
   marks?: boolean
-  haptic?: boolean
+  /** `false`/`'none'` disables; `true` means `'light'`. Default: true */
+  haptic?: HapticProp
   accessibilityLabel?: string
 }

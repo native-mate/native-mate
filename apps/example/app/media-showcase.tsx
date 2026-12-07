@@ -28,14 +28,12 @@ export default function MediaShowcaseScreen() {
   const [rating, setRating] = useState(4)
   const [bannerVisible, setBannerVisible] = useState(true)
   const [deleteDialogVisible, setDeleteDialogVisible] = useState(false)
-  const [popoverVisible, setPopoverVisible] = useState(false)
 
   const dropdownItems = [
-    { label: 'Share', icon: 'share-outline', onPress: () => {} },
-    { label: 'Edit', icon: 'create-outline', onPress: () => {} },
-    { label: 'Download', icon: 'download-outline', onPress: () => {} },
-    { type: 'separator' as const },
-    { label: 'Delete', icon: 'trash-outline', onPress: () => setDeleteDialogVisible(true), destructive: true },
+    { key: 'share', label: 'Share', icon: 'share-outline', onPress: () => {} },
+    { key: 'edit', label: 'Edit', icon: 'create-outline', onPress: () => {} },
+    { key: 'download', label: 'Download', icon: 'download-outline', onPress: () => {}, divider: true },
+    { key: 'delete', label: 'Delete', icon: 'trash-outline', onPress: () => setDeleteDialogVisible(true), destructive: true },
   ]
 
   const carouselItems = carouselColors.map((color, index) => ({
@@ -80,7 +78,7 @@ export default function MediaShowcaseScreen() {
           {bannerVisible && (
             <Banner
               variant="info"
-              title="New feature: AI photo editing is here!"
+              message="New feature: AI photo editing is here!"
               icon={<Icon name="sparkles-outline" size={20} />}
               onDismiss={() => setBannerVisible(false)}
             />
@@ -96,7 +94,7 @@ export default function MediaShowcaseScreen() {
           <Card>
             <CardHeader title="Carousel" subtitle="Swipe through media categories" />
             <CardContent>
-              <Carousel items={carouselItems} autoPlay={false} showPagination />
+              <Carousel data={carouselItems} renderItem={(item) => item.content} autoPlay={false} showPagination />
             </CardContent>
           </Card>
 
@@ -127,7 +125,7 @@ export default function MediaShowcaseScreen() {
                 <Rating
                   value={rating}
                   onChange={setRating}
-                  size={32}
+                  size="lg"
                   maxStars={5}
                 />
                 <Text variant="body">
@@ -174,14 +172,8 @@ export default function MediaShowcaseScreen() {
                 </Tooltip>
 
                 <Popover
-                  visible={popoverVisible}
-                  onClose={() => setPopoverVisible(false)}
                   trigger={
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onPress={() => setPopoverVisible(true)}
-                    >
+                    <Button variant="outline" size="sm">
                       Details
                     </Button>
                   }
@@ -238,10 +230,10 @@ export default function MediaShowcaseScreen() {
             onClose={() => setDeleteDialogVisible(false)}
             title="Delete Photo"
             description="Are you sure you want to delete this photo? This action cannot be undone."
-            actions={[
-              { label: 'Cancel', onPress: () => setDeleteDialogVisible(false), variant: 'outline' },
-              { label: 'Delete', onPress: () => setDeleteDialogVisible(false), variant: 'destructive' },
-            ]}
+            variant="destructive"
+            cancelLabel="Cancel"
+            confirmLabel="Delete"
+            onConfirm={() => setDeleteDialogVisible(false)}
           />
 
           <View style={{ height: 40 }} />

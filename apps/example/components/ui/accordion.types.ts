@@ -1,4 +1,4 @@
-// native-mate: accordion@0.1.0 | hash:726c47b3c8f6241b
+// native-mate: accordion@0.2.0 | hash:726c47b3c8f6241b
 import type React from 'react'
 import type { StyleProp, ViewStyle } from 'react-native'
 

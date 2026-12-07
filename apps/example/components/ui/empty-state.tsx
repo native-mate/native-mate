@@ -1,13 +1,14 @@
-// native-mate: empty-state@0.1.0 | hash:f32c622964e543c6
+// native-mate: empty-state@0.3.0 | hash:7aca59e10197dc27
 import React from 'react'
-import { View, Pressable } from 'react-native'
+import { View } from 'react-native'
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
   withDelay,
 } from 'react-native-reanimated'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
+import { useTheme, Text, makeStyles, fontStyle, useStrings } from '@native-mate/core'
+import { Button } from './button'
 import type { EmptyStateProps } from './empty-state.types'
 
 // ── Shared entrance animation ─────────────────────────────────────────────────
@@ -30,6 +31,9 @@ function useEntranceAnimation() {
 
 // ── Action button ─────────────────────────────────────────────────────────────
 
+// Composes the registry Button so variants, haptics, loading, disabled and
+// accessibility stay in one place instead of being reimplemented here.
+
 const ActionButton: React.FC<{
   label: string
   onPress: () => void
@@ -37,50 +41,38 @@ const ActionButton: React.FC<{
   compact?: boolean
 }> = ({ label, onPress, variant = 'primary', compact }) => {
   const theme = useTheme()
-  const isPrimary = variant === 'primary'
   return (
-    <Pressable
+    <Button
+      variant={variant === 'primary' ? 'default' : 'outline'}
+      size={compact ? 'sm' : 'md'}
       onPress={onPress}
-      accessibilityRole="button"
       style={{
         alignSelf: compact ? 'flex-start' : 'center',
-        paddingVertical: compact ? theme.spacing.xs : theme.spacing.sm,
-        paddingHorizontal: compact ? theme.spacing.md : theme.spacing.xl,
-        borderRadius: theme.radius.md,
-        backgroundColor: isPrimary ? theme.colors.primary : 'transparent',
-        borderWidth: isPrimary ? 0 : 1,
-        borderColor: theme.colors.border,
         marginTop: theme.spacing.sm,
       }}
     >
-      <Text
-        style={{
-          fontSize: 13,
-          fontWeight: '600',
-          color: isPrimary ? theme.colors.onPrimary : theme.colors.foreground,
-        }}
-      >
-        {label}
-      </Text>
-    </Pressable>
+      {label}
+    </Button>
   )
 }
 
 // ── Secondary action (link style) ─────────────────────────────────────────────
 
-const SecondaryAction: React.FC<{ label: string; onPress: () => void }> = ({
+const SecondaryAction: React.FC<{ label: string; onPress: () => void; compact?: boolean }> = ({
   label,
   onPress,
-}) => {
-  const theme = useTheme()
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={{ marginTop: 4 }}>
-      <Text style={{ fontSize: 13, color: theme.colors.muted, textDecorationLine: 'underline' }}>
-        {label}
-      </Text>
-    </Pressable>
-  )
-}
+  compact,
+}) => (
+  <Button
+    variant="link"
+    size="sm"
+    haptic="none"
+    onPress={onPress}
+    style={{ alignSelf: compact ? 'flex-start' : 'center', marginTop: 4 }}
+  >
+    {label}
+  </Button>
+)
 
 // ── Default variant (centered column) ────────────────────────────────────────
 
@@ -128,7 +120,7 @@ const DefaultEmptyState: React.FC<EmptyStateProps> = ({
       <Text
         style={{
           fontSize: 17,
-          fontWeight: '600',
+          ...fontStyle(theme.typography, 'semibold'),
           color: theme.colors.foreground,
           textAlign: 'center',
         }}
@@ -208,7 +200,7 @@ const CompactEmptyState: React.FC<EmptyStateProps> = ({
           <Text
             style={{
               fontSize: 15,
-              fontWeight: '600',
+              ...fontStyle(theme.typography, 'semibold'),
               color: theme.colors.foreground,
             }}
           >
@@ -235,7 +227,7 @@ const CompactEmptyState: React.FC<EmptyStateProps> = ({
             />
           )}
           {secondaryAction && (
-            <SecondaryAction label={secondaryAction.label} onPress={secondaryAction.onPress} />
+            <SecondaryAction label={secondaryAction.label} onPress={secondaryAction.onPress} compact />
           )}
         </View>
       </View>
@@ -299,7 +291,7 @@ const IllustrationEmptyState: React.FC<EmptyStateProps> = ({
       <Text
         style={{
           fontSize: 19,
-          fontWeight: '700',
+          ...fontStyle(theme.typography, 'bold'),
           color: theme.colors.foreground,
           textAlign: 'center',
         }}
@@ -338,8 +330,13 @@ const IllustrationEmptyState: React.FC<EmptyStateProps> = ({
 
 export const EmptyState: React.FC<EmptyStateProps> = (props) => {
   const { variant = 'default' } = props
+  const strings = useStrings()
 
-  if (variant === 'compact') return <CompactEmptyState {...props} />
-  if (variant === 'illustration') return <IllustrationEmptyState {...props} />
-  return <DefaultEmptyState {...props} />
+  // `title` stays the higher-priority override; the themed string is only the
+  // fallback, so existing call sites render exactly what they did before.
+  const resolved = { ...props, title: props.title ?? strings.empty }
+
+  if (variant === 'compact') return <CompactEmptyState {...resolved} />
+  if (variant === 'illustration') return <IllustrationEmptyState {...resolved} />
+  return <DefaultEmptyState {...resolved} />
 }

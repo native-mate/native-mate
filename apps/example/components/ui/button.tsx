@@ -1,4 +1,4 @@
-// native-mate: button@0.3.0 | hash:9ebacf704d38a328
+// native-mate: button@0.6.1 | hash:7cac1dde89d90775
 import React, { useCallback } from 'react'
 import { Pressable, ActivityIndicator, Platform, View } from 'react-native'
 import Animated, {
@@ -7,17 +7,11 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
-import type { ButtonProps, ButtonVariant, ButtonGroupProps, HapticStyle } from './button.types'
+import { useTheme, Text, makeStyles, withAlpha, readableOn, useHaptics, devWarn } from '@native-mate/core'
+import type { ButtonProps, ButtonVariant, ButtonGroupProps } from './button.types'
 
-let Haptics: any = null
-try { Haptics = require('expo-haptics') } catch {}
-
-const triggerHaptic = (style: HapticStyle) => {
-  if (!Haptics || style === 'none') return
-  const map = { light: 'Light', medium: 'Medium', heavy: 'Heavy' } as const
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle[map[style]])
-}
+// A custom `color` can be anything, so the label is contrast-picked against it
+// (core's readableOn) rather than assumed to be white.
 
 const useStyles = makeStyles((theme) => ({
   base: {
@@ -67,18 +61,46 @@ export const Button: React.FC<ButtonProps & { _groupStyle?: any }> = ({
   children,
   accessibilityLabel,
   onPress,
+  style,
+  testID,
   _groupStyle,
   ...rest
 }) => {
   const theme = useTheme()
   const styles = useStyles()
-  const pressed = useSharedValue(0)
+  const haptics = useHaptics()
+  const scale = useSharedValue(1)
+  const pressOpacity = useSharedValue(1)
   const rippleScale = useSharedValue(0)
   const rippleOpacity = useSharedValue(0)
 
+  const isDisabled = disabled || loading
+
+  // An icon-only button renders no text, so without a label a screen reader
+  // announces "button" and nothing else. The discriminated union in
+  // button.types.ts enforces this at compile time; this is the runtime half,
+  // which is what actually protects JavaScript consumers.
+  if (iconOnly && !accessibilityLabel) {
+    devWarn(
+      'button:iconOnly-without-accessibilityLabel',
+      '<Button iconOnly> is missing `accessibilityLabel`. Screen readers announce ' +
+        'it as an unlabeled button. Pass accessibilityLabel="Close" (or similar).',
+    )
+  }
+
+  // Label colour: tint for the transparent variants, contrast-picked otherwise.
+  const textColor = color
+    ? (variant === 'outline' || variant === 'ghost' || variant === 'link' ? color : readableOn(color))
+    : theme.colors[labelColorMap[variant]]
+
+  // Plain values only — worklets must never close over element-typed props.
+  const springConfig = theme.animation.easing.spring
+  const rippleRadius = rounded ? 9999 : theme.radius.md
+  const rippleColor = withAlpha(textColor, 0.15)
+
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: withSpring(pressed.value ? 0.95 : 1, theme.animation.easing.spring) }],
-    opacity: pressed.value ? 0.85 : 1,
+    transform: [{ scale: scale.value }],
+    opacity: pressOpacity.value,
   }))
 
   const rippleStyle = useAnimatedStyle(() => ({
@@ -87,33 +109,35 @@ export const Button: React.FC<ButtonProps & { _groupStyle?: any }> = ({
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: rounded ? 9999 : theme.radius.md,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: rippleRadius,
+    backgroundColor: rippleColor,
     transform: [{ scale: rippleScale.value }],
     opacity: rippleOpacity.value,
   }))
 
-  const isDisabled = disabled || loading
-  const textColor = color
-    ? (variant === 'outline' || variant === 'ghost' ? color : '#fff')
-    : theme.colors[labelColorMap[variant]]
-
   const handlePressIn = useCallback(() => {
-    pressed.value = 1
-    triggerHaptic(haptic)
+    scale.value = withSpring(0.95, springConfig)
+    pressOpacity.value = withTiming(0.85, { duration: 80 })
     if (Platform.OS === 'android') {
       rippleScale.value = 0
       rippleOpacity.value = 1
       rippleScale.value = withTiming(2, { duration: 300 })
     }
-  }, [haptic])
+  }, [springConfig])
 
   const handlePressOut = useCallback(() => {
-    pressed.value = 0
+    scale.value = withSpring(1, springConfig)
+    pressOpacity.value = withTiming(1, { duration: 80 })
     if (Platform.OS === 'android') {
       rippleOpacity.value = withTiming(0, { duration: 200 })
     }
-  }, [])
+  }, [springConfig])
+
+  // Haptic on the confirmed press, not on press-in: dragging off cancels it.
+  const handlePress = useCallback((e: any) => {
+    haptics.trigger(haptic)
+    onPress?.(e)
+  }, [haptic, onPress, haptics])
 
   // Icon-only: square/circle button
   const iconOnlySize = iconOnlySizes[size]
@@ -139,12 +163,14 @@ export const Button: React.FC<ButtonProps & { _groupStyle?: any }> = ({
     <Pressable
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
-      onPress={onPress}
+      onPress={handlePress}
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? (typeof children === 'string' ? children : undefined)}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
+      testID={testID}
       {...rest}
+      style={style}
     >
       <Animated.View
         style={[
@@ -214,12 +240,12 @@ export const ButtonGroup: React.FC<ButtonGroupProps> = ({
         return (
           <View key={i} style={{
             flex: fullWidth ? 1 : undefined,
-            borderLeftWidth: !isFirst ? 1 : 0,
-            borderLeftColor: theme.colors.border,
+            borderStartWidth: !isFirst ? 1 : 0,
+            borderStartColor: theme.colors.border,
           }}>
             {React.cloneElement(child as React.ReactElement<any>, {
-              size: size || child.props.size,
-              variant: variant || child.props.variant || 'outline',
+              size: size || (child as React.ReactElement<any>).props.size,
+              variant: variant || (child as React.ReactElement<any>).props.variant || 'outline',
               fullWidth: true,
               rounded: false,
               _groupStyle: {

@@ -1,8 +1,30 @@
-// native-mate: separator@0.1.0 | hash:067adfc10cdf8a27
+// native-mate: separator@0.2.1 | hash:36aba96b0e021684
 import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
-import { useTheme } from '@native-mate/core'
+import { useTheme, fontStyle } from '@native-mate/core'
 import type { SeparatorProps } from './separator.types'
+
+function weightToKey(weight: SeparatorProps['labelWeight']): 'regular' | 'medium' | 'semibold' | 'bold' {
+  switch (weight) {
+    case 'normal':
+    case '100':
+    case '200':
+    case '300':
+    case '400':
+      return 'regular'
+    case '500':
+      return 'medium'
+    case '600':
+      return 'semibold'
+    case 'bold':
+    case '700':
+    case '800':
+    case '900':
+      return 'bold'
+    default:
+      return 'medium'
+  }
+}
 
 export const Separator: React.FC<SeparatorProps> = ({
   orientation = 'horizontal',
@@ -18,12 +40,12 @@ export const Separator: React.FC<SeparatorProps> = ({
   style,
 }) => {
   const theme = useTheme()
-  const lineColor = color ?? (theme.colors as Record<string, string>).border ?? '#27272a'
-  const resolvedLabelColor = labelColor ?? (theme.colors as Record<string, string>).muted ?? '#71717a'
+  const lineColor = color ?? theme.colors.border
+  const resolvedLabelColor = labelColor ?? theme.colors.muted
 
   const a11yProps = decorative
     ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const }
-    : { accessibilityRole: 'separator' as const }
+    : { role: 'separator' as const }
 
   // ── Vertical ────────────────────────────────────────────────────────────────
   if (orientation === 'vertical') {
@@ -35,7 +57,7 @@ export const Separator: React.FC<SeparatorProps> = ({
             width: thickness,
             alignSelf: 'stretch',
             marginHorizontal: spacing,
-            borderLeftWidth: thickness,
+            borderStartWidth: thickness,
             borderColor: lineColor,
             borderStyle: dashed ? 'dashed' : 'solid',
           },
@@ -64,7 +86,7 @@ export const Separator: React.FC<SeparatorProps> = ({
           style={{
             marginHorizontal: 12,
             fontSize: labelSize,
-            fontWeight: labelWeight,
+            ...fontStyle(theme.typography, weightToKey(labelWeight)),
             color: resolvedLabelColor,
             textTransform: 'uppercase',
             letterSpacing: 0.6,

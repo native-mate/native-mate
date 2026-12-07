@@ -1,4 +1,4 @@
-// native-mate: progress@0.1.0 | hash:5e63ee50ecf2530e
+// native-mate: progress@0.4.1 | hash:3e5064df3b4ac837
 import React from 'react'
 import { View, Platform } from 'react-native'
 import Animated, {
@@ -7,10 +7,16 @@ import Animated, {
   withRepeat,
   withSequence,
   useSharedValue,
+  cancelAnimation,
   Easing,
 } from 'react-native-reanimated'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
+import { useTheme, Text, makeStyles, fontStyle } from '@native-mate/core'
 import type { ProgressProps } from './progress.types'
+
+// Hoisted so the fill worklet closes over primitives instead of copying the
+// `Platform` module and re-building an easing function on every evaluation.
+const IS_WEB = Platform.OS === 'web'
+const FILL_EASING = Easing.out(Easing.ease)
 
 const linearHeights = { sm: 4, md: 8, lg: 12 }
 const circularSizes = { sm: 36, md: 52, lg: 68 }
@@ -31,6 +37,7 @@ function CircularRing({
   trackColor,
   showValue,
   innerBg,
+  typography,
 }: {
   value: number
   size: 'sm' | 'md' | 'lg'
@@ -38,6 +45,7 @@ function CircularRing({
   trackColor: string
   showValue: boolean
   innerBg: string
+  typography: ReturnType<typeof useTheme>['typography']
 }) {
   const diameter = circularSizes[size]
   const stroke = circularStroke[size]
@@ -73,7 +81,7 @@ function CircularRing({
             {
               x: cx, y: cy,
               textAnchor: 'middle', dominantBaseline: 'central',
-              fill: color, fontSize: Math.round(diameter * 0.18), fontWeight: '700',
+              fill: color, fontSize: Math.round(diameter * 0.18), ...fontStyle(typography, 'bold'),
             },
             `${Math.round(clamped)}%`,
           )
@@ -121,7 +129,7 @@ function CircularRing({
         backgroundColor: innerBg, alignItems: 'center', justifyContent: 'center', zIndex: 2,
       }}>
         {showValue && (
-          <Text style={{ fontSize: diameter * 0.18, fontWeight: '700', color }}>
+          <Text style={{ fontSize: diameter * 0.18, ...fontStyle(typography, 'bold'), color }}>
             {Math.round(clamped)}%
           </Text>
         )}
@@ -131,7 +139,7 @@ function CircularRing({
 }
 
 export const Progress: React.FC<ProgressProps> = ({
-  value,
+  value = 0,
   variant = 'linear',
   size = 'md',
   color,
@@ -160,8 +168,23 @@ export const Progress: React.FC<ProgressProps> = ({
         -1,
         false,
       )
+    } else {
+      cancelAnimation(shimmerX)
+      shimmerX.value = -1
     }
   }, [indeterminate])
+
+  // Declared before the circular early-return: a hook may never sit behind a
+  // conditional, or React's hook order breaks when `variant` changes.
+  const fillStyle = useAnimatedStyle(() => ({
+    // withTiming with percentage strings doesn't interpolate correctly in React Native Web
+    width: (animated && !indeterminate && !IS_WEB)
+      ? withTiming(`${clampedValue}%` as any, { duration: 500, easing: FILL_EASING })
+      : (indeterminate ? '35%' : `${clampedValue}%` as any),
+    // Both branches return the same keys — a neutral translateX rather than an
+    // empty array — so Reanimated never leaves a stale transform applied.
+    transform: [{ translateX: indeterminate ? shimmerX.value * 300 : 0 }],
+  }))
 
   if (variant === 'circular') {
     return (
@@ -171,22 +194,13 @@ export const Progress: React.FC<ProgressProps> = ({
         color={fillColor}
         trackColor={bgColor}
         showValue={showValue}
-        innerBg={theme.colors.background ?? '#09090b'}
+        innerBg={theme.colors.background}
+        typography={theme.typography}
       />
     )
   }
 
   const h = linearHeights[size]
-
-  const fillStyle = useAnimatedStyle(() => ({
-    // withTiming with percentage strings doesn't interpolate correctly in React Native Web
-    width: (animated && !indeterminate && Platform.OS !== 'web')
-      ? withTiming(`${clampedValue}%` as any, { duration: 500, easing: Easing.out(Easing.ease) })
-      : (indeterminate ? '35%' : `${clampedValue}%` as any),
-    transform: indeterminate
-      ? [{ translateX: shimmerX.value * 300 as any }]
-      : [],
-  }))
 
   return (
     <View>
@@ -194,7 +208,7 @@ export const Progress: React.FC<ProgressProps> = ({
         <View style={[styles.row, styles.label]}>
           {label && <Text variant="caption" style={{ flex: 1, color: theme.colors.muted }}>{label}</Text>}
           {showValue && !indeterminate && (
-            <Text variant="caption" style={{ color: fillColor, fontWeight: '600' }}>
+            <Text variant="caption" style={{ color: fillColor, ...fontStyle(theme.typography, 'semibold') }}>
               {Math.round(clampedValue)}%
             </Text>
           )}

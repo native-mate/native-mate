@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTheme } from '@native-mate/core'
@@ -54,6 +54,7 @@ export default function InteractiveShowcaseScreen() {
   const [selectedCountry, setSelectedCountry] = useState('')
   const [tasks, setTasks] = useState(initialTasks)
   const [segment, setSegment] = useState('all')
+  const selectedValues = useMemo(() => (selectedCountry ? [selectedCountry] : []), [selectedCountry])
 
   const endOfDay = new Date()
   endOfDay.setHours(23, 59, 59, 999)
@@ -65,7 +66,7 @@ export default function InteractiveShowcaseScreen() {
 
   const priorityColor = (priority: string) => {
     switch (priority) {
-      case 'High': return theme.colors.error
+      case 'High': return theme.colors.destructive
       case 'Medium': return theme.colors.warning
       case 'Low': return theme.colors.success
       default: return theme.colors.muted
@@ -96,7 +97,8 @@ export default function InteractiveShowcaseScreen() {
             <Text variant="h5">Setup Wizard</Text>
             <Stepper
               steps={stepperSteps}
-              activeStep={activeStep}
+              currentStep={activeStep}
+              variant="icon"
             />
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
               <Button
@@ -141,7 +143,7 @@ export default function InteractiveShowcaseScreen() {
             onClose={() => setSheetVisible(false)}
             items={countries}
             onSelect={handleCountrySelect}
-            selected={selectedCountry}
+            selectedValues={selectedValues}
             searchable
             title="Select Country"
             searchPlaceholder="Search countries..."
@@ -151,8 +153,8 @@ export default function InteractiveShowcaseScreen() {
           <View style={{ gap: 8 }}>
             <Text variant="h5">Filter</Text>
             <SegmentedControl
-              options={segmentOptions}
-              value={segment}
+              segments={segmentOptions}
+              selectedKey={segment}
               onChange={setSegment}
             />
           </View>
@@ -161,9 +163,10 @@ export default function InteractiveShowcaseScreen() {
 
           {/* Draggable List */}
           <DraggableList
-            items={tasks}
+            data={tasks}
             onReorder={setTasks}
-            renderItem={(item) => (
+            keyExtractor={(item) => item.key}
+            renderItem={({ item }) => (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flex: 1 }}>
                 <Text variant="body">{item.label}</Text>
                 <View style={{

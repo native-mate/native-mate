@@ -1,5 +1,9 @@
-// native-mate: badge@0.1.0 | hash:1657a98cb42cfb2e
+// native-mate: badge@0.5.1 | hash:921da8cf838f8511
 import type React from 'react'
+import type { IconProp } from '@native-mate/core'
+
+// Canonical home is '@native-mate/core'; re-exported for source compatibility.
+export type { IconProp } from '@native-mate/core'
 
 export type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info'
 export type BadgeSize = 'sm' | 'md' | 'lg'
@@ -11,9 +15,12 @@ export interface BadgeProps {
   appearance?: BadgeAppearance
   dot?: boolean
   pulse?: boolean          // animated pulsing dot (for live/online status)
-  icon?: React.ReactNode   // node before text
+  icon?: IconProp          // node before text
   count?: number
   maxCount?: number
   onDismiss?: () => void
   children?: React.ReactNode
+  /** Overrides the auto-composed screen-reader label (variant meaning + content) */
+  accessibilityLabel?: string
+  testID?: string
 }

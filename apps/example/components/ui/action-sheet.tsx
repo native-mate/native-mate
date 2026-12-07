@@ -1,20 +1,40 @@
-// native-mate: action-sheet@0.1.0 | hash:ed3407552ccf8e9b
+// native-mate: action-sheet@0.4.2 | hash:c2f75c7de4d47fe6
 import React, { useState } from 'react'
-import { View, Pressable, Modal, StyleSheet } from 'react-native'
+import {
+  View, Pressable, Modal, StyleSheet, Platform, AccessibilityInfo, findNodeHandle,
+} from 'react-native'
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS, Easing,
 } from 'react-native-reanimated'
+import type { SharedValue } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
-import { makeStyles, Text, useTheme } from '@native-mate/core'
+import { fontStyle, makeStyles, Text, useTheme, useMotion, useStrings, withAlpha, type Motion } from '@native-mate/core'
 import type { ActionSheetProps } from './action-sheet.types'
+
+// ── Focus restore ────────────────────────────────────────────────────────────
+// Opening an RN Modal moves the screen reader into it; closing one drops the
+// cursor wherever the platform decides — usually the top of the screen, not the
+// control the user pressed. `returnFocusRef` points at that control so focus
+// lands back where it started. `setAccessibilityFocus` is native-only and takes
+// a react tag, so every step is guarded: on web, or if the API is ever missing,
+// this is a no-op rather than a crash.
+function restoreAccessibilityFocus(ref?: React.RefObject<any> | null) {
+  const node = ref?.current
+  if (!node || Platform.OS === 'web') return
+  if (typeof AccessibilityInfo?.setAccessibilityFocus !== 'function') return
+  try {
+    const tag = typeof node === 'number' ? node : findNodeHandle(node)
+    if (tag != null) AccessibilityInfo.setAccessibilityFocus(tag)
+  } catch {}
+}
 
 const useStyles = makeStyles((theme) => ({
   fill: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     justifyContent: 'flex-end',
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   sheetWrap: {
@@ -27,7 +47,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: theme.radius.xl,
     overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: theme.colors.border + '60',
+    borderColor: withAlpha(theme.colors.border, 0.38),
   },
   handle: {
     alignSelf: 'center',
@@ -46,7 +66,7 @@ const useStyles = makeStyles((theme) => ({
   },
   sep: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: theme.colors.border + '80',
+    backgroundColor: withAlpha(theme.colors.border, 0.5),
     marginHorizontal: 0,
   },
   actionRow: {
@@ -62,7 +82,7 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: theme.radius.xl,
     overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: theme.colors.border + '60',
+    borderColor: withAlpha(theme.colors.border, 0.38),
   },
   cancelRow: {
     alignItems: 'center',
@@ -72,35 +92,38 @@ const useStyles = makeStyles((theme) => ({
 
 function buildAnimations(
   animation: NonNullable<ActionSheetProps['animation']>,
-  translateY: Animated.SharedValue<number>,
-  backdropOpacity: Animated.SharedValue<number>,
-  sheetScale: Animated.SharedValue<number>,
+  translateY: SharedValue<number>,
+  backdropOpacity: SharedValue<number>,
+  sheetScale: SharedValue<number>,
   dismissY: number,
   onDismiss: () => void,
+  motion: Motion,
 ) {
   const show = () => {
-    backdropOpacity.value = withTiming(1, { duration: 220 })
+    backdropOpacity.value = withTiming(1, motion.timing('normal'))
     if (animation === 'fade') {
-      sheetScale.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) })
-      translateY.value = withTiming(0, { duration: 280, easing: Easing.out(Easing.cubic) })
+      sheetScale.value = withTiming(1, { ...motion.timing('normal'), easing: Easing.out(Easing.cubic) })
+      translateY.value = withTiming(0, { ...motion.timing('normal'), easing: Easing.out(Easing.cubic) })
     } else if (animation === 'spring') {
-      translateY.value = withSpring(0, { damping: 20, stiffness: 220, mass: 0.8 })
+      translateY.value = withSpring(0, motion.spring())
     } else {
       // slide (default) — same smooth cubic as Sheet
-      translateY.value = withTiming(0, { duration: 360, easing: Easing.out(Easing.cubic) })
+      translateY.value = withTiming(0, { ...motion.timing('slow'), easing: Easing.out(Easing.cubic) })
     }
   }
 
   const hide = (cb?: () => void) => {
-    backdropOpacity.value = withTiming(0, { duration: 220 })
+    backdropOpacity.value = withTiming(0, motion.timing('normal'))
     if (animation === 'fade') {
-      sheetScale.value = withTiming(0.95, { duration: 240 })
-      translateY.value = withTiming(dismissY, { duration: 240, easing: Easing.in(Easing.cubic) }, () => {
+      sheetScale.value = withTiming(0.95, motion.timing('normal'))
+      translateY.value = withTiming(dismissY, { ...motion.timing('normal'), easing: Easing.in(Easing.cubic) }, (finished) => {
+        if (!finished) return
         runOnJS(onDismiss)()
         if (cb) runOnJS(cb)()
       })
     } else {
-      translateY.value = withTiming(dismissY, { duration: 260, easing: Easing.in(Easing.cubic) }, () => {
+      translateY.value = withTiming(dismissY, { ...motion.timing('normal'), easing: Easing.in(Easing.cubic) }, (finished) => {
+        if (!finished) return
         runOnJS(onDismiss)()
         if (cb) runOnJS(cb)()
       })
@@ -116,42 +139,64 @@ export const ActionSheet: React.FC<ActionSheetProps> = ({
   title,
   message,
   actions,
-  cancelLabel = 'Cancel',
+  cancelLabel,
   animation = 'slide',
   showDividers = true,
+  returnFocusRef,
 }) => {
   const theme = useTheme()
+  const motion = useMotion()
   const styles = useStyles()
+  const strings = useStrings()
+  // The per-component label prop stays the higher-priority override.
+  const cancelText = cancelLabel ?? strings.cancel
   const [modalOpen, setModalOpen] = useState(isOpen)
+  const [sheetHeight, setSheetHeight] = useState(0)
 
   const DISMISS_Y = 600
+  const dismissY = Math.max(DISMISS_Y, sheetHeight + 60)
   const translateY = useSharedValue(DISMISS_Y)
   const backdropOpacity = useSharedValue(0)
   const sheetScale = useSharedValue(animation === 'fade' ? 0.95 : 1)
 
+  // `returnFocusRef` is read through a ref so the JS callback handed to the
+  // exit animation can never see a stale one.
+  const returnFocusRefLatest = React.useRef(returnFocusRef)
+  returnFocusRefLatest.current = returnFocusRef
+
   const { show, hide } = buildAnimations(
-    animation, translateY, backdropOpacity, sheetScale, DISMISS_Y,
-    () => setModalOpen(false)
+    animation, translateY, backdropOpacity, sheetScale, dismissY,
+    () => {
+      setModalOpen(false)
+      restoreAccessibilityFocus(returnFocusRefLatest.current)
+    },
+    motion,
   )
+
+  // A sheet that mounts closed has nothing to hide: animating a shared value to
+  // the value it already holds still runs its completion callback, which fires
+  // onDismiss and moves screen-reader focus before anything was ever opened.
+  const hasOpened = React.useRef(false)
 
   React.useEffect(() => {
     if (isOpen) {
+      hasOpened.current = true
       setModalOpen(true)
       show()
-    } else {
+    } else if (hasOpened.current) {
       hide()
     }
   }, [isOpen])
 
   const handleClose = () => {
-    hide(() => runOnJS(onClose)())
+    hide(onClose)
   }
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [
       { translateY: translateY.value },
       { scale: sheetScale.value },
-    ],
+    ] as const,
   }))
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }))
 
@@ -163,13 +208,19 @@ export const ActionSheet: React.FC<ActionSheetProps> = ({
       statusBarTranslucent
       onRequestClose={handleClose}
     >
-      <View style={styles.fill}>
+      {/* Everything the sheet owns lives under one view marked as modal, so
+          iOS VoiceOver stops at its boundary instead of wandering into the
+          screen behind it. */}
+      <View style={styles.fill} accessibilityViewIsModal={true}>
         {/* Backdrop */}
         <Animated.View style={[styles.backdrop, backdropStyle]} />
         <Pressable style={StyleSheet.absoluteFill} onPress={handleClose} />
 
         <Animated.View style={sheetStyle}>
-          <View style={styles.sheetWrap}>
+          <View
+            style={styles.sheetWrap}
+            onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}
+          >
             {/* Main action sheet */}
             <View style={styles.sheet}>
               <View style={styles.handle} />
@@ -178,7 +229,7 @@ export const ActionSheet: React.FC<ActionSheetProps> = ({
                 <>
                   <View style={styles.header}>
                     {title != null && (
-                      <Text style={{ fontSize: 13, fontWeight: '600', color: theme.colors.muted, textAlign: 'center' }}>
+                      <Text style={{ fontSize: 13, ...fontStyle(theme.typography, 'semibold'), color: theme.colors.muted, textAlign: 'center' }}>
                         {title}
                       </Text>
                     )}
@@ -202,7 +253,7 @@ export const ActionSheet: React.FC<ActionSheetProps> = ({
                     ]}
                     onPress={() => { handleClose(); setTimeout(action.onPress, 50) }}
                     disabled={action.disabled}
-                    android_ripple={{ color: theme.colors.border + '40' }}
+                    android_ripple={{ color: withAlpha(theme.colors.border, 0.25) }}
                     accessibilityRole="button"
                   >
                     {action.icon != null && (
@@ -212,7 +263,7 @@ export const ActionSheet: React.FC<ActionSheetProps> = ({
                       <Text
                         style={{
                           fontSize: 16,
-                          fontWeight: action.variant === 'destructive' ? '600' : '400',
+                          ...fontStyle(theme.typography, action.variant === 'destructive' ? 'semibold' : 'regular'),
                           color: action.variant === 'destructive'
                             ? theme.colors.destructive
                             : theme.colors.foreground,
@@ -239,12 +290,12 @@ export const ActionSheet: React.FC<ActionSheetProps> = ({
               <Pressable
                 style={({ pressed }) => [styles.cancelRow, { opacity: pressed ? 0.6 : 1 }]}
                 onPress={handleClose}
-                android_ripple={{ color: theme.colors.border + '40' }}
+                android_ripple={{ color: withAlpha(theme.colors.border, 0.25) }}
                 accessibilityRole="button"
-                accessibilityLabel={cancelLabel}
+                accessibilityLabel={cancelText}
               >
-                <Text style={{ fontSize: 17, fontWeight: '600', color: theme.colors.foreground }}>
-                  {cancelLabel}
+                <Text style={{ fontSize: 17, ...fontStyle(theme.typography, 'semibold'), color: theme.colors.foreground }}>
+                  {cancelText}
                 </Text>
               </Pressable>
             </View>

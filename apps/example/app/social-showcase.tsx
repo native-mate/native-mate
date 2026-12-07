@@ -40,7 +40,7 @@ const timelineItems = [
     key: 'delivered',
     title: 'Delivered',
     description: 'Estimated arrival at your doorstep',
-    status: 'pending' as const,
+    status: 'upcoming' as const,
     timestamp: 'Mar 31, by 6:00 PM',
   },
 ]
@@ -67,10 +67,10 @@ export default function SocialShowcaseScreen() {
   const [reactionState, setReactionState] = useState(reactions)
   const [mentionValue, setMentionValue] = useState('')
 
-  const handleReaction = (index: number) => {
+  const handleReaction = (emoji: string) => {
     setReactionState((prev) =>
-      prev.map((r, i) =>
-        i === index
+      prev.map((r) =>
+        r.emoji === emoji
           ? { ...r, reacted: !r.reacted, count: r.reacted ? r.count - 1 : r.count + 1 }
           : r
       )
@@ -101,35 +101,36 @@ export default function SocialShowcaseScreen() {
           <View style={{ gap: 8 }}>
             <ChatBubble
               message="Hey! Are you coming to the meetup tonight?"
-              variant="other"
-              sender="Alice"
+              sender="other"
+              senderName="Alice"
               timestamp="10:30 AM"
             />
             <ChatBubble
               message="Yes, I'll be there around 7pm!"
-              variant="self"
+              sender="self"
               status="read"
               timestamp="10:32 AM"
             />
             <ChatBubble
               message="Great! I'll save you a seat near the front."
-              variant="other"
-              sender="Alice"
+              sender="other"
+              senderName="Alice"
               timestamp="10:33 AM"
             />
             <ChatBubble
               message="Alice joined the group"
-              variant="system"
+              type="system"
+              timestamp="10:40 AM"
             />
             <ChatBubble
               message="Can you bring the presentation slides?"
-              variant="other"
-              sender="Bob"
+              sender="other"
+              senderName="Bob"
               timestamp="10:45 AM"
             />
             <ChatBubble
               message="Already uploaded them to the shared drive. Check your email."
-              variant="self"
+              sender="self"
               status="delivered"
               timestamp="10:47 AM"
             />
@@ -139,23 +140,23 @@ export default function SocialShowcaseScreen() {
 
           <View style={{ gap: 12 }}>
             <NotificationCard
-              variant="success"
+              category="success"
               title="Payment received"
-              description="You received $250.00 from Alice Johnson for the project milestone."
+              message="You received $250.00 from Alice Johnson for the project milestone."
               timestamp="2 min ago"
               icon={<Icon name="checkmark-circle" size={20} color={theme.colors.success} />}
             />
             <NotificationCard
-              variant="warning"
+              category="warning"
               title="Password expiring"
-              description="Your password will expire in 3 days. Update it now to avoid losing access."
+              message="Your password will expire in 3 days. Update it now to avoid losing access."
               timestamp="1 hour ago"
               icon={<Icon name="alert-circle" size={20} color={theme.colors.warning} />}
             />
             <NotificationCard
-              variant="info"
+              category="info"
               title="New follower"
-              description="Diana Prince started following you. You now have 1,234 followers."
+              message="Diana Prince started following you. You now have 1,234 followers."
               timestamp="3 hours ago"
               icon={<Icon name="person-add" size={20} color={theme.colors.primary} />}
             />
@@ -175,12 +176,14 @@ export default function SocialShowcaseScreen() {
               likes={12}
               replies={[
                 {
+                  id: 'r1',
                   author: 'Bob Smith',
                   content: 'Agreed! The attention to detail is impressive.',
                   timestamp: '1 hour ago',
                   likes: 4,
                 },
                 {
+                  id: 'r2',
                   author: 'Charlie Brown',
                   content: 'The color palette is perfect for accessibility.',
                   timestamp: '45 min ago',
@@ -195,6 +198,7 @@ export default function SocialShowcaseScreen() {
               likes={8}
               replies={[
                 {
+                  id: 'r3',
                   author: 'Edward Norton',
                   content: "It's on the roadmap for next sprint!",
                   timestamp: '15 min ago',
@@ -208,7 +212,7 @@ export default function SocialShowcaseScreen() {
             <Text variant="label">Reactions</Text>
             <ReactionBar
               reactions={reactionState}
-              onReaction={handleReaction}
+              onReact={handleReaction}
             />
           </View>
 
@@ -217,7 +221,7 @@ export default function SocialShowcaseScreen() {
             <MentionInput
               value={mentionValue}
               onChangeText={setMentionValue}
-              users={mentionUsers}
+              mentions={mentionUsers}
               placeholder="Type @ to mention someone..."
             />
           </View>

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native'
 import { useRouter } from 'expo-router'
-import { useTheme } from '@native-mate/core'
 import { Screen } from '../components/ui/screen'
 import { Text } from '../components/ui/text'
 import { Button } from '../components/ui/button'
@@ -17,7 +16,6 @@ import { ReviewCard } from '../components/ui/review-card'
 
 export default function EcommerceShowcaseScreen() {
   const router = useRouter()
-  const theme = useTheme()
   const [favorites, setFavorites] = useState<Record<string, boolean>>({ p1: false, p2: true })
   const [cartQty1, setCartQty1] = useState(2)
   const [cartQty2, setCartQty2] = useState(1)
@@ -44,11 +42,7 @@ export default function EcommerceShowcaseScreen() {
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <View style={{ flex: 1 }}>
               <ProductCard
-                image={
-                  <View style={{ height: 140, backgroundColor: theme.colors.primary + '20', alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.md }}>
-                    <Icon name="headset-outline" size={48} color={theme.colors.primary} />
-                  </View>
-                }
+                image={{ uri: 'https://picsum.photos/seed/headphones/400/400' }}
                 title="Wireless Headphones"
                 price={79.99}
                 originalPrice={129.99}
@@ -64,11 +58,7 @@ export default function EcommerceShowcaseScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <ProductCard
-                image={
-                  <View style={{ height: 140, backgroundColor: theme.colors.success + '20', alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.md }}>
-                    <Icon name="watch-outline" size={48} color={theme.colors.success} />
-                  </View>
-                }
+                image={{ uri: 'https://picsum.photos/seed/smartwatch/400/400' }}
                 title="Smart Watch Pro"
                 price={299.99}
                 rating={4.8}
@@ -87,11 +77,7 @@ export default function EcommerceShowcaseScreen() {
 
           {/* Cart Items */}
           <CartItem
-            image={
-              <View style={{ width: 60, height: 60, backgroundColor: theme.colors.primary + '20', alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.sm }}>
-                <Icon name="headset-outline" size={24} color={theme.colors.primary} />
-              </View>
-            }
+            image={{ uri: 'https://picsum.photos/seed/headphones/120/120' }}
             title="Wireless Headphones"
             variant="Color: Black"
             price={79.99}
@@ -101,11 +87,7 @@ export default function EcommerceShowcaseScreen() {
             maxQuantity={10}
           />
           <CartItem
-            image={
-              <View style={{ width: 60, height: 60, backgroundColor: theme.colors.warning + '20', alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.sm }}>
-                <Icon name="shirt-outline" size={24} color={theme.colors.warning} />
-              </View>
-            }
+            image={{ uri: 'https://picsum.photos/seed/tshirt/120/120' }}
             title="Cotton T-Shirt"
             variant="Size: M, Color: Navy"
             price={24.99}

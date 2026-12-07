@@ -11,14 +11,17 @@ import { StatCard } from '../components/ui/stat-card'
 import { Countdown } from '../components/ui/countdown'
 import { DatePicker } from '../components/ui/date-picker'
 import { DataTable } from '../components/ui/data-table'
+import type { SortDirection } from '../components/ui/data-table.types'
 import { PhoneInput } from '../components/ui/phone-input'
 
 const tableColumns = [
-  { key: 'name', label: 'Name', sortable: true },
-  { key: 'status', label: 'Status', sortable: true },
-  { key: 'revenue', label: 'Revenue', sortable: true },
-  { key: 'growth', label: 'Growth', sortable: true },
+  { key: 'name', title: 'Name', sortable: true },
+  { key: 'status', title: 'Status', sortable: true },
+  { key: 'revenue', title: 'Revenue', sortable: true },
+  { key: 'growth', title: 'Growth', sortable: true },
 ]
+
+const sortKeys = ['name', 'status', 'revenue', 'growth'] as const
 
 const tableData = [
   { name: 'Acme Corp', status: 'Active', revenue: '$12,400', growth: '+24%' },
@@ -34,6 +37,12 @@ export default function DataShowcaseScreen() {
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [phone, setPhone] = useState('')
   const [phoneCountry, setPhoneCountry] = useState('US')
+  const [sortBy, setSortBy] = useState<keyof (typeof tableData)[number]>('name')
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
+  const sortedData = [...tableData].sort((a, b) => {
+    const cmp = a[sortBy].localeCompare(b[sortBy], undefined, { numeric: true })
+    return sortDirection === 'asc' ? cmp : -cmp
+  })
 
   const countdownTarget = new Date()
   countdownTarget.setDate(countdownTarget.getDate() + 3)
@@ -62,27 +71,27 @@ export default function DataShowcaseScreen() {
             <View style={{ flex: 1 }}>
               <StatCard
                 title="Revenue"
-                value="$48.2K"
-                change="+12%"
-                trend="up"
+                value={48.2}
+                prefix="$"
+                suffix="K"
+                decimals={1}
+                change={12}
                 icon={<Icon name="wallet-outline" size={20} color={theme.colors.primary} />}
               />
             </View>
             <View style={{ flex: 1 }}>
               <StatCard
                 title="Users"
-                value="12,345"
-                change="+8%"
-                trend="up"
+                value={12345}
+                change={8}
                 icon={<Icon name="people-outline" size={20} color={theme.colors.primary} />}
               />
             </View>
             <View style={{ flex: 1 }}>
               <StatCard
                 title="Orders"
-                value="856"
-                change="-3%"
-                trend="down"
+                value={856}
+                change={-3}
                 icon={<Icon name="cart-outline" size={20} color={theme.colors.primary} />}
               />
             </View>
@@ -103,8 +112,14 @@ export default function DataShowcaseScreen() {
           {/* Data Table */}
           <DataTable
             columns={tableColumns}
-            data={tableData}
-            sortable
+            data={sortedData}
+            sortBy={sortBy}
+            sortDirection={sortDirection}
+            onSort={(key, direction) => {
+              const col = sortKeys.find((k) => k === key)
+              if (col) setSortBy(col)
+              setSortDirection(direction)
+            }}
           />
 
           <Separator label="Input" />
@@ -117,7 +132,7 @@ export default function DataShowcaseScreen() {
               onChangeText={setPhone}
               defaultCountry="US"
               country={phoneCountry}
-              onChangeCountry={setPhoneCountry}
+              onCountryChange={(c) => setPhoneCountry(c.code)}
             />
           </View>
 

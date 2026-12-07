@@ -1,11 +1,13 @@
-// native-mate: radio@0.1.0 | hash:87734eaf86883d8e
+// native-mate: radio@0.2.2 | hash:510e860cf4555e70
+import type { ErrorProp, HapticProp, IconProp } from '@native-mate/core'
+
 export type RadioSize = 'sm' | 'md' | 'lg'
 
 export interface RadioOption {
   label: string
   value: string
   description?: string
-  icon?: React.ReactNode
+  icon?: IconProp
   disabled?: boolean
 }
 
@@ -18,7 +20,8 @@ export interface RadioProps {
   size?: RadioSize
   color?: string
   card?: boolean
-  haptic?: boolean
+  /** `false`/`'none'` disables; `true` means `'light'`. Default: true */
+  haptic?: HapticProp
   accessibilityLabel?: string
 }
 
@@ -27,10 +30,12 @@ export interface RadioGroupProps {
   value?: string
   onChange: (value: string) => void
   label?: string
-  error?: string
+  /** A string renders as the message; `true` sets error styling with no text. */
+  error?: ErrorProp
   disabled?: boolean
   size?: RadioSize
   horizontal?: boolean
   card?: boolean
-  haptic?: boolean
+  /** `false`/`'none'` disables; `true` means `'light'`. Default: true */
+  haptic?: HapticProp
 }

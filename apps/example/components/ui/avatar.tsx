@@ -1,18 +1,20 @@
-// native-mate: avatar@0.1.0 | hash:abd17160d41118b2
+// native-mate: avatar@0.3.0 | hash:d4a9cbf0a9140655
 import React, { useState } from 'react'
 import { View, Image } from 'react-native'
-import { useTheme, Text } from '@native-mate/core'
+import { useTheme, Text, fontStyle, readableOn } from '@native-mate/core'
 import type { AvatarProps, AvatarGroupProps, AvatarSize, AvatarStatus } from './avatar.types'
 
 const sizes: Record<AvatarSize, number> = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64 }
 const fontSizes: Record<AvatarSize, number> = { xs: 9, sm: 11, md: 14, lg: 17, xl: 22 }
 const statusSizes: Record<AvatarSize, number> = { xs: 6, sm: 8, md: 10, lg: 12, xl: 14 }
 
-const statusColors: Record<AvatarStatus, string> = {
-  online:  '#22c55e',
-  offline: '#71717a',
-  busy:    '#ef4444',
-  away:    '#f59e0b',
+function getStatusColors(theme: any): Record<AvatarStatus, string> {
+  return {
+    online:  theme.colors.success,
+    offline: theme.colors.muted,
+    busy:    theme.colors.destructive,
+    away:    theme.colors.warning,
+  }
 }
 
 // Generate a consistent color from a name string
@@ -30,7 +32,7 @@ function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-export const Avatar: React.FC<AvatarProps> = ({
+export const Avatar = React.memo<AvatarProps>(({
   src,
   name,
   fallback,
@@ -39,6 +41,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   shape = 'circle',
   color,
   accessibilityLabel,
+  testID,
 }) => {
   const theme = useTheme()
   const [imgError, setImgError] = useState(false)
@@ -50,7 +53,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   const bgColor = color ?? (name ? nameToColor(name) : theme.colors.surface)
 
   return (
-    <View style={{ position: 'relative', width: px, height: px }}>
+    <View style={{ position: 'relative', width: px, height: px }} testID={testID}>
       <View
         style={{
           width: px, height: px,
@@ -60,6 +63,7 @@ export const Avatar: React.FC<AvatarProps> = ({
           alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
         }}
         accessibilityLabel={accessibilityLabel ?? name}
+        testID={testID ? `${testID}-avatar` : undefined}
       >
         {src && !imgError ? (
           <Image
@@ -68,7 +72,7 @@ export const Avatar: React.FC<AvatarProps> = ({
             onError={() => setImgError(true)}
           />
         ) : (
-          <Text style={{ fontSize: fs, fontWeight: '600', color: '#fff', letterSpacing: 0.5 }}>
+          <Text style={{ fontSize: fs, ...fontStyle(theme.typography, 'semibold'), color: bgColor === theme.colors.surface ? theme.colors.onSurface : readableOn(bgColor), letterSpacing: 0.5 }}>
             {initials}
           </Text>
         )}
@@ -77,24 +81,27 @@ export const Avatar: React.FC<AvatarProps> = ({
       {status && (
         <View style={{
           position: 'absolute',
-          bottom: 0, right: 0,
+          bottom: 0, end: 0,
           width: statusSizes[size],
           height: statusSizes[size],
           borderRadius: theme.radius.full,
-          backgroundColor: statusColors[status],
+          backgroundColor: getStatusColors(theme)[status],
           borderWidth: 1.5,
           borderColor: theme.colors.background,
         }} />
       )}
     </View>
   )
-}
+})
+
+Avatar.displayName = 'Avatar'
 
 export const AvatarGroup: React.FC<AvatarGroupProps> = ({
   avatars,
   size = 'md',
   max = 4,
   spacing,
+  testID,
 }) => {
   const theme = useTheme()
   const px = sizes[size]
@@ -104,15 +111,15 @@ export const AvatarGroup: React.FC<AvatarGroupProps> = ({
   const fs = fontSizes[size]
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }} testID={testID}>
       {visible.map((av, i) => (
-        <View key={i} style={{ marginLeft: i === 0 ? 0 : -overlap, zIndex: visible.length - i }}>
+        <View key={i} style={{ marginStart: i === 0 ? 0 : -overlap, zIndex: visible.length - i }}>
           <Avatar {...av} size={size} />
         </View>
       ))}
       {overflow > 0 && (
         <View style={{
-          marginLeft: -overlap,
+          marginStart: -overlap,
           width: px, height: px,
           borderRadius: theme.radius.full,
           backgroundColor: theme.colors.surface,
@@ -120,7 +127,7 @@ export const AvatarGroup: React.FC<AvatarGroupProps> = ({
           alignItems: 'center', justifyContent: 'center',
           zIndex: 0,
         }}>
-          <Text style={{ fontSize: fs, fontWeight: '600', color: theme.colors.muted }}>
+          <Text style={{ fontSize: fs, ...fontStyle(theme.typography, 'semibold'), color: theme.colors.muted }}>
             +{overflow}
           </Text>
         </View>

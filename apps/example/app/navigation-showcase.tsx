@@ -10,7 +10,7 @@ import { Card, CardHeader, CardContent } from '../components/ui/card'
 import { Separator } from '../components/ui/separator'
 import { Header } from '../components/ui/header'
 import { BottomBar } from '../components/ui/bottom-bar'
-import { FAB } from '../components/ui/fab'
+import { Fab } from '../components/ui/fab'
 import { SearchBar } from '../components/ui/search-bar'
 import { Breadcrumb } from '../components/ui/breadcrumb'
 import { Stepper } from '../components/ui/stepper'
@@ -20,7 +20,6 @@ export default function NavigationShowcaseScreen() {
   const theme = useTheme()
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState('home')
-  const [fabOpen, setFabOpen] = useState(false)
   const [activeStep, setActiveStep] = useState(1)
 
   const breadcrumbItems = [
@@ -39,14 +38,14 @@ export default function NavigationShowcaseScreen() {
   const bottomBarItems = [
     { key: 'home', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
     { key: 'search', label: 'Search', icon: 'search-outline', activeIcon: 'search' },
-    { key: 'cart', label: 'Cart', icon: 'cart-outline', activeIcon: 'cart', badge: 3 },
+    { key: 'cart', label: 'Cart', icon: 'cart-outline', activeIcon: 'cart', badge: { value: 3 } },
     { key: 'profile', label: 'Profile', icon: 'person-outline', activeIcon: 'person' },
   ]
 
   const fabActions = [
-    { icon: 'camera-outline', label: 'Photo', onPress: () => {} },
-    { icon: 'document-outline', label: 'Document', onPress: () => {} },
-    { icon: 'location-outline', label: 'Location', onPress: () => {} },
+    { icon: <Icon name="camera-outline" size={20} color={theme.colors.foreground} />, label: 'Photo', onPress: () => {} },
+    { icon: <Icon name="document-outline" size={20} color={theme.colors.foreground} />, label: 'Document', onPress: () => {} },
+    { icon: <Icon name="location-outline" size={20} color={theme.colors.foreground} />, label: 'Location', onPress: () => {} },
   ]
 
   return (
@@ -55,13 +54,11 @@ export default function NavigationShowcaseScreen() {
         {/* Header */}
         <Header
           title="Explore"
-          leftAction={{
-            icon: 'arrow-back',
-            onPress: () => router.back(),
-          }}
+          leftIcon="arrow-back"
+          onLeftPress={() => router.back()}
           rightActions={[
-            { icon: 'notifications-outline', onPress: () => {} },
-            { icon: 'settings-outline', onPress: () => {} },
+            { icon: 'notifications-outline', onPress: () => {}, accessibilityLabel: 'Notifications' },
+            { icon: 'settings-outline', onPress: () => {}, accessibilityLabel: 'Settings' },
           ]}
         />
 
@@ -89,7 +86,6 @@ export default function NavigationShowcaseScreen() {
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder="Search products, categories..."
-                onClear={() => setSearchQuery('')}
               />
             </CardContent>
           </Card>
@@ -109,7 +105,7 @@ export default function NavigationShowcaseScreen() {
               <View style={{ gap: 16 }}>
                 <Stepper
                   steps={steps}
-                  activeStep={activeStep}
+                  currentStep={activeStep}
                 />
                 <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
                   <Button
@@ -169,19 +165,18 @@ export default function NavigationShowcaseScreen() {
         </ScrollView>
 
         {/* FAB */}
-        <FAB
-          icon={fabOpen ? 'close' : 'add'}
-          onPress={() => setFabOpen(!fabOpen)}
+        <Fab
+          icon={<Icon name="add" size={24} color={theme.colors.onPrimary} />}
           actions={fabActions}
-          open={fabOpen}
-          style={{ position: 'absolute', right: 20, bottom: 80 }}
+          bottomOffset={80}
+          sideOffset={20}
         />
 
         {/* Bottom Bar */}
         <BottomBar
           items={bottomBarItems}
           activeKey={activeTab}
-          onTabPress={(key) => setActiveTab(key)}
+          onChange={setActiveTab}
         />
       </KeyboardAvoidingView>
     </Screen>

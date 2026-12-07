@@ -1,4 +1,4 @@
-// native-mate: separator@0.1.0 | hash:57a3f4dcd31d6086
+// native-mate: separator@0.2.1 | hash:57a3f4dcd31d6086
 import type { StyleProp, ViewStyle, TextStyle } from 'react-native'
 
 export type SeparatorOrientation = 'horizontal' | 'vertical'

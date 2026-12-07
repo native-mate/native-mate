@@ -1,4 +1,4 @@
-// native-mate: radio@0.1.0 | hash:f443c371a1c6dfff
+// native-mate: radio@0.2.2 | hash:a20ab5c60bcfa723
 import React, { useCallback } from 'react'
 import { Pressable, View } from 'react-native'
 import Animated, {
@@ -9,11 +9,8 @@ import Animated, {
   Easing,
   interpolateColor,
 } from 'react-native-reanimated'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
+import { useTheme, Text, makeStyles, resolveError, useHaptics } from '@native-mate/core'
 import type { RadioProps, RadioGroupProps } from './radio.types'
-
-let Haptics: any = null
-try { Haptics = require('expo-haptics') } catch {}
 
 const sizeMap = {
   sm: { outer: 16, inner: 7 },
@@ -52,6 +49,7 @@ export const Radio: React.FC<RadioProps> = ({
 }) => {
   const theme = useTheme()
   const styles = useStyles()
+  const haptics = useHaptics()
   const cfg = sizeMap[size]
   const activeColor = color ?? theme.colors.primary
 
@@ -63,12 +61,14 @@ export const Radio: React.FC<RadioProps> = ({
     borderAnim.value = withTiming(selected ? 1 : 0, { duration: 220, easing: Easing.out(Easing.quad) })
   }, [selected])
 
+  // Hoisted out of the worklets: a `theme.…` read inside one copies the whole
+  // theme object to the UI thread on every evaluation. Only these plain string
+  // arrays cross the boundary now.
+  const borderRange = [theme.colors.border, activeColor]
+  const cardBgRange = [theme.colors.background, activeColor + '12']
+
   const outerStyle = useAnimatedStyle(() => ({
-    borderColor: interpolateColor(
-      borderAnim.value,
-      [0, 1],
-      [theme.colors.border, activeColor],
-    ),
+    borderColor: interpolateColor(borderAnim.value, [0, 1], borderRange),
   }))
 
   const innerAnimStyle = useAnimatedStyle(() => ({
@@ -76,23 +76,15 @@ export const Radio: React.FC<RadioProps> = ({
   }))
 
   const cardStyle = useAnimatedStyle(() => ({
-    borderColor: interpolateColor(
-      borderAnim.value,
-      [0, 1],
-      [theme.colors.border, activeColor],
-    ),
-    backgroundColor: interpolateColor(
-      borderAnim.value,
-      [0, 1],
-      [theme.colors.background, activeColor + '12'],
-    ),
+    borderColor: interpolateColor(borderAnim.value, [0, 1], borderRange),
+    backgroundColor: interpolateColor(borderAnim.value, [0, 1], cardBgRange),
   }))
 
   const handlePress = useCallback(() => {
     if (disabled || selected) return
-    if (haptic && Haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    haptics.trigger(haptic)
     onSelect()
-  }, [disabled, selected, onSelect, haptic])
+  }, [disabled, selected, onSelect, haptic, haptics])
 
   const radioIndicator = (
     <Animated.View style={[{
@@ -125,7 +117,6 @@ export const Radio: React.FC<RadioProps> = ({
     return (
       <Pressable
         onPress={handlePress}
-        android_ripple={null}
         style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}
         accessibilityRole="radio"
         accessibilityLabel={accessibilityLabel ?? label}
@@ -168,6 +159,8 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
   const theme = useTheme()
   const styles = useStyles()
 
+  const { message: errorText } = resolveError(error)
+
   return (
     <View style={styles.groupWrapper}>
       {label && (
@@ -190,9 +183,9 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
           />
         ))}
       </View>
-      {error && (
+      {errorText && (
         <Text variant="caption" style={{ color: theme.colors.destructive, marginTop: 2 }}>
-          {error}
+          {errorText}
         </Text>
       )}
     </View>

@@ -1,4 +1,4 @@
-// native-mate: text@0.1.0 | hash:ff6f21cbc58d1bf0
+// native-mate: text@0.2.1 | hash:ff6f21cbc58d1bf0
 import type { TextStyle } from 'react-native'
 
 export type TextVariant =

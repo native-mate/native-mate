@@ -1,4 +1,4 @@
-// native-mate: spinner@0.1.0 | hash:3cd2d4b8be052bff
+// native-mate: spinner@0.2.2 | hash:110b0226b80d5feb
 import React, { useEffect, useRef } from 'react'
 import { View, Platform } from 'react-native'
 import Animated, {
@@ -9,6 +9,7 @@ import Animated, {
   withSequence,
   withDelay,
   Easing,
+  cancelAnimation,
 } from 'react-native-reanimated'
 import { useTheme } from '@native-mate/core'
 import type { SpinnerProps, SpinnerSize, SpinnerColor, SpinnerSpeed } from './spinner.types'
@@ -37,12 +38,12 @@ function resolveSpeed(speed: SpinnerSpeed): number {
 
 function resolveColor(color: SpinnerColor, colors: Record<string, string>): string {
   const TOKEN_MAP: Record<string, string> = {
-    primary:     colors.primary     ?? '#6366f1',
-    foreground:  colors.foreground  ?? '#fafafa',
-    muted:       colors.muted       ?? '#52525b',
-    destructive: colors.destructive ?? '#ef4444',
-    success:     colors.success     ?? '#22c55e',
-    warning:     colors.warning     ?? '#f59e0b',
+    primary:     colors.primary,
+    foreground:  colors.foreground,
+    muted:       colors.muted,
+    destructive: colors.destructive,
+    success:     colors.success,
+    warning:     colors.warning,
   }
   return TOKEN_MAP[color] ?? color
 }
@@ -135,6 +136,7 @@ function NativeCircle({ size, color, speed }: { size: number; color: string; spe
       withTiming(360, { duration: speed, easing: Easing.linear }),
       -1, false,
     )
+    return () => cancelAnimation(rotation)
   }, [speed])
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
@@ -162,6 +164,7 @@ function NativeDot({ size, color, delay, speed }: { size: number; color: string;
         -1, false,
       )
     )
+    return () => cancelAnimation(scale)
   }, [delay, speed])
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -205,6 +208,10 @@ function NativePulse({ size, color, speed }: { size: number; color: string; spee
       ),
       -1, false,
     )
+    return () => {
+      cancelAnimation(scale)
+      cancelAnimation(opacity)
+    }
   }, [speed])
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -233,7 +240,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
   const theme = useTheme()
   const resolvedSize  = resolveSize(size)
   const resolvedSpeed = resolveSpeed(speed)
-  const resolvedColor = resolveColor(color, theme.colors as Record<string, string>)
+  const resolvedColor = resolveColor(color, theme.colors as unknown as Record<string, string>)
 
   const isWeb = Platform.OS === 'web'
 
@@ -264,7 +271,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
       <View
         style={{
           position: 'absolute',
-          top: 0, right: 0, bottom: 0, left: 0,
+          top: 0, end: 0, bottom: 0, start: 0,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: `rgba(0,0,0,${overlayOpacity})`,

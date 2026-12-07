@@ -90,7 +90,8 @@ export default function AuthShowcaseScreen() {
               <PinLock
                 length={4}
                 onComplete={handlePinComplete}
-                error={pinError}
+                error={!!pinError}
+                errorMessage={pinError}
                 title="Secure Access"
                 subtitle="Enter your 4-digit PIN"
                 showBiometric

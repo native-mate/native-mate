@@ -1,4 +1,4 @@
-// native-mate: slider@0.1.0 | hash:f69cfb52ee7642c0
+// native-mate: slider@0.3.0 | hash:9e82208ac1af8b12
 import React, { useRef, useState, useCallback } from 'react'
 import { View, PanResponder, LayoutChangeEvent, StyleSheet } from 'react-native'
 import Animated, {
@@ -6,11 +6,8 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
 } from 'react-native-reanimated'
-import { useTheme, Text, makeStyles } from '@native-mate/core'
+import { useTheme, useMotion, Text, makeStyles, fontStyle, useHaptics } from '@native-mate/core'
 import type { SliderProps, RangeSliderProps } from './slider.types'
-
-let Haptics: any = null
-try { Haptics = require('expo-haptics') } catch {}
 
 const TRACK_HEIGHT = 4
 const DEFAULT_THUMB = 22
@@ -51,7 +48,12 @@ export const Slider: React.FC<SliderProps> = ({
   accessibilityLabel,
 }) => {
   const theme = useTheme()
+  const motion = useMotion()
   const styles = useStyles()
+  // Hook at the top level; the PanResponder handlers below read it through a
+  // ref because they are created once and would otherwise close over a stale
+  // copy.
+  const haptics = useHaptics()
   const [width, setWidth] = useState(0)
 
   // ── Refs for everything PanResponder needs (avoids stale closures) ──
@@ -62,12 +64,14 @@ export const Slider: React.FC<SliderProps> = ({
   const onChangeRef = useRef(onChange)
   const onChangeEndRef = useRef(onChangeEnd)
   const hapticRef = useRef(haptic)
+  const hapticsRef = useRef(haptics)
 
   // Sync refs every render
   disabledRef.current = disabled
   onChangeRef.current = onChange
   onChangeEndRef.current = onChangeEnd
   hapticRef.current = haptic
+  hapticsRef.current = haptics
 
   const thumbScale = useSharedValue(1)
   const trackH = TRACK_HEIGHT
@@ -101,8 +105,8 @@ export const Slider: React.FC<SliderProps> = ({
         grantOffsetRef.current = px
         thumbScale.value = withSpring(1.3, { mass: 0.3, damping: 10 })
         const newVal = resolveRef.current(px)
-        if (hapticRef.current && Haptics && newVal !== lastHapticVal.current) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+        if (newVal !== lastHapticVal.current) {
+          hapticsRef.current.trigger(hapticRef.current)
           lastHapticVal.current = newVal
         }
         onChangeRef.current?.(newVal)
@@ -113,8 +117,8 @@ export const Slider: React.FC<SliderProps> = ({
         if (tw <= 0) return
         const px = clamp(grantOffsetRef.current + gestureState.dx, 0, tw)
         const newVal = resolveRef.current(px)
-        if (hapticRef.current && Haptics && newVal !== lastHapticVal.current) {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+        if (newVal !== lastHapticVal.current) {
+          hapticsRef.current.trigger(hapticRef.current)
           lastHapticVal.current = newVal
         }
         onChangeRef.current?.(newVal)
@@ -138,7 +142,7 @@ export const Slider: React.FC<SliderProps> = ({
       {showValue && (
         <View style={styles.valueRow}>
           <Text variant="caption" muted>{min}</Text>
-          <Text variant="caption" style={{ color: fillColor ?? theme.colors.primary, fontWeight: '700' }}>
+          <Text variant="caption" style={{ color: fillColor ?? theme.colors.primary, ...fontStyle(theme.typography, 'bold') }}>
             {value}
           </Text>
           <Text variant="caption" muted>{max}</Text>
@@ -230,7 +234,12 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   accessibilityLabel,
 }) => {
   const theme = useTheme()
+  const motion = useMotion()
   const styles = useStyles()
+  // Hook at the top level; the PanResponder handlers below read it through a
+  // ref because they are created once and would otherwise close over a stale
+  // copy.
+  const haptics = useHaptics()
   const [width, setWidth] = useState(0)
 
   // ── Refs for everything PanResponder needs (avoids stale closures) ──
@@ -240,9 +249,12 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   const grantOffsetRef = useRef(0)
   const lowRef = useRef(low)
   const highRef = useRef(high)
+  const lastHapticLow = useRef(low)
+  const lastHapticHigh = useRef(high)
   const onChangeRef = useRef(onChange)
   const onChangeEndRef = useRef(onChangeEnd)
   const hapticRef = useRef(haptic)
+  const hapticsRef = useRef(haptics)
 
   // Sync refs every render
   disabledRef.current = disabled
@@ -251,6 +263,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   onChangeRef.current = onChange
   onChangeEndRef.current = onChangeEnd
   hapticRef.current = haptic
+  hapticsRef.current = haptics
 
   const lowScale = useSharedValue(1)
   const highScale = useSharedValue(1)
@@ -295,11 +308,20 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
         const px = clamp(grantOffsetRef.current + gestureState.dx, 0, tw)
         const newVal = resolveRef.current(px)
         if (activeThumb.current === 'low') {
-          onChangeRef.current?.(Math.min(newVal, highRef.current - step), highRef.current)
+          const l = Math.min(newVal, highRef.current - step)
+          onChangeRef.current?.(l, highRef.current)
+          if (l !== lastHapticLow.current) {
+            hapticsRef.current.trigger(hapticRef.current)
+            lastHapticLow.current = l
+          }
         } else {
-          onChangeRef.current?.(lowRef.current, Math.max(newVal, lowRef.current + step))
+          const h = Math.max(newVal, lowRef.current + step)
+          onChangeRef.current?.(lowRef.current, h)
+          if (h !== lastHapticHigh.current) {
+            hapticsRef.current.trigger(hapticRef.current)
+            lastHapticHigh.current = h
+          }
         }
-        if (hapticRef.current && Haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
       },
       onPanResponderRelease: (_, gestureState) => {
         lowScale.value = withSpring(1, { mass: 0.3, damping: 10 })
@@ -334,11 +356,11 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
     <View style={styles.wrapper}>
       {showValue && (
         <View style={styles.valueRow}>
-          <Text variant="caption" style={{ color: fillColor ?? theme.colors.primary, fontWeight: '700' }}>
+          <Text variant="caption" style={{ color: fillColor ?? theme.colors.primary, ...fontStyle(theme.typography, 'bold') }}>
             {low}
           </Text>
           <Text variant="caption" muted>–</Text>
-          <Text variant="caption" style={{ color: fillColor ?? theme.colors.primary, fontWeight: '700' }}>
+          <Text variant="caption" style={{ color: fillColor ?? theme.colors.primary, ...fontStyle(theme.typography, 'bold') }}>
             {high}
           </Text>
         </View>

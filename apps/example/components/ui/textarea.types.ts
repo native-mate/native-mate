@@ -1,9 +1,11 @@
-// native-mate: textarea@0.1.0 | hash:b1135f2b3244b8b8
+// native-mate: textarea@0.5.2 | hash:3f894949d10c8382
 import type { TextInputProps } from 'react-native'
+import type { ErrorProp, HapticProp } from '@native-mate/core'
 
 export interface TextareaProps extends Omit<TextInputProps, 'style' | 'multiline'> {
   label?: string
-  error?: string
+  /** A string renders as the message; `true` sets error styling with no text. */
+  error?: ErrorProp
   hint?: string
   disabled?: boolean
   readOnly?: boolean
@@ -28,4 +30,18 @@ export interface TextareaProps extends Omit<TextInputProps, 'style' | 'multiline
   onVoicePress?: () => void
   /** Floating label style (Material Design) */
   floatingLabel?: boolean
+  /**
+   * Haptic feedback on the voice button. `false`/`'none'` disables;
+   * `true` means `'light'`.
+   */
+  haptic?: HapticProp
+  testID?: string
+}
+
+/** Imperative handle exposed via ref. */
+export interface TextareaHandle {
+  focus(): void
+  blur(): void
+  clear(): void
+  isFocused(): boolean
 }

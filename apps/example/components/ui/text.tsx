@@ -1,44 +1,46 @@
-// native-mate: text@0.1.0 | hash:ee127c7df72f2b91
+// native-mate: text@0.2.1 | hash:9fd781f427414cda
 import React from 'react'
-import { Text as RNText, Platform } from 'react-native'
-import { useTheme } from '@native-mate/core'
+import { Text as RNText } from 'react-native'
+import { useTheme, fontStyle, monoFontFamily } from '@native-mate/core'
+import type { FontWeightKey } from '@native-mate/core'
 import type { TextProps, TextVariant, TextWeight, TextColor } from './text.types'
 
 // ─── Variant presets ───────────────────────────────────────────────────────────
 
 const VARIANTS: Record<TextVariant, {
   fontSize: number
-  fontWeight: string
+  weightKey: FontWeightKey
   lineHeight: number
   letterSpacing?: number
   textTransform?: 'uppercase' | 'lowercase' | 'capitalize' | 'none'
-  fontFamily?: string
+  // Presets are module-level, so the mono face cannot be resolved here (it needs
+  // `theme`). The flag defers that to the component, where monoFontFamily runs.
+  mono?: boolean
 }> = {
-  h1:        { fontSize: 36, fontWeight: '700', lineHeight: 44 },
-  h2:        { fontSize: 30, fontWeight: '700', lineHeight: 38 },
-  h3:        { fontSize: 24, fontWeight: '600', lineHeight: 32 },
-  h4:        { fontSize: 20, fontWeight: '600', lineHeight: 28 },
-  h5:        { fontSize: 17, fontWeight: '600', lineHeight: 24 },
-  h6:        { fontSize: 15, fontWeight: '600', lineHeight: 22 },
-  bodyLarge: { fontSize: 17, fontWeight: '400', lineHeight: 26 },
-  body:      { fontSize: 15, fontWeight: '400', lineHeight: 22 },
-  bodySmall: { fontSize: 13, fontWeight: '400', lineHeight: 20 },
-  label:     { fontSize: 13, fontWeight: '500', lineHeight: 18 },
-  caption:   { fontSize: 11, fontWeight: '400', lineHeight: 16 },
-  overline:  { fontSize: 10, fontWeight: '600', lineHeight: 14, letterSpacing: 1.5, textTransform: 'uppercase' },
-  code:      {
-    fontSize: 13, fontWeight: '400', lineHeight: 20,
-    fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
-  },
+  h1:        { fontSize: 36, weightKey: 'bold', lineHeight: 44 },
+  h2:        { fontSize: 30, weightKey: 'bold', lineHeight: 38 },
+  h3:        { fontSize: 24, weightKey: 'semibold', lineHeight: 32 },
+  h4:        { fontSize: 20, weightKey: 'semibold', lineHeight: 28 },
+  h5:        { fontSize: 17, weightKey: 'semibold', lineHeight: 24 },
+  h6:        { fontSize: 15, weightKey: 'semibold', lineHeight: 22 },
+  bodyLarge: { fontSize: 17, weightKey: 'regular', lineHeight: 26 },
+  body:      { fontSize: 15, weightKey: 'regular', lineHeight: 22 },
+  bodySmall: { fontSize: 13, weightKey: 'regular', lineHeight: 20 },
+  label:     { fontSize: 13, weightKey: 'medium', lineHeight: 18 },
+  caption:   { fontSize: 11, weightKey: 'regular', lineHeight: 16 },
+  overline:  { fontSize: 10, weightKey: 'semibold', lineHeight: 14, letterSpacing: 1.5, textTransform: 'uppercase' },
+  code:      { fontSize: 13, weightKey: 'regular', lineHeight: 20, mono: true },
 }
 
-const WEIGHTS: Record<string, string> = {
-  light:    '300',
-  regular:  '400',
-  medium:   '500',
-  semibold: '600',
-  bold:     '700',
-  extrabold: '800',
+// TextWeight has 6 levels but the core fontStyle helper only resolves 4 keys —
+// 'light' collapses into 'regular' and 'extrabold' collapses into 'bold'.
+const WEIGHT_KEYS: Record<TextWeight, FontWeightKey> = {
+  light:    'regular',
+  regular:  'regular',
+  medium:   'medium',
+  semibold: 'semibold',
+  bold:     'bold',
+  extrabold: 'bold',
 }
 
 // ─── Color resolution ──────────────────────────────────────────────────────────
@@ -48,15 +50,15 @@ function resolveColor(
   muted: boolean | undefined,
   colors: Record<string, string>,
 ): string {
-  if (muted) return colors.muted ?? '#71717a'
-  if (!color) return colors.foreground ?? '#fafafa'
+  if (muted) return colors.muted
+  if (!color) return colors.foreground
   // Token names
-  if (color === 'foreground')  return colors.foreground  ?? '#fafafa'
-  if (color === 'muted')       return colors.muted       ?? '#71717a'
-  if (color === 'primary')     return colors.primary     ?? '#6366f1'
-  if (color === 'destructive') return colors.destructive ?? '#ef4444'
-  if (color === 'success')     return colors.success     ?? '#22c55e'
-  if (color === 'warning')     return colors.warning     ?? '#f59e0b'
+  if (color === 'foreground')  return colors.foreground
+  if (color === 'muted')       return colors.muted
+  if (color === 'primary')     return colors.primary
+  if (color === 'destructive') return colors.destructive
+  if (color === 'success')     return colors.success
+  if (color === 'warning')     return colors.warning
   // Raw value (hex / rgb / named)
   return color
 }
@@ -81,8 +83,8 @@ export const Text: React.FC<TextProps> = ({
   const theme = useTheme()
   const preset = VARIANTS[variant]
 
-  const resolvedColor = resolveColor(color, muted, theme.colors as Record<string, string>)
-  const resolvedWeight = weight ? WEIGHTS[weight] : preset.fontWeight
+  const resolvedColor = resolveColor(color, muted, theme.colors as unknown as Record<string, string>)
+  const weightKey: FontWeightKey = weight ? WEIGHT_KEYS[weight] : preset.weightKey
   const resolvedTransform = transform ?? preset.textTransform ?? 'none'
 
   return (
@@ -94,10 +96,12 @@ export const Text: React.FC<TextProps> = ({
       style={[
         {
           fontSize:        size ?? preset.fontSize,
-          fontWeight:      resolvedWeight as any,
+          ...fontStyle(theme.typography, weightKey),
           lineHeight:      preset.lineHeight,
           letterSpacing:   preset.letterSpacing ?? 0,
-          fontFamily:      preset.fontFamily,
+          // Code text overrides the weight-resolved family with the mono face
+          // (brand-themed via typography.family.mono, else the platform default).
+          ...(preset.mono ? { fontFamily: monoFontFamily(theme.typography) } : null),
           textTransform:   resolvedTransform as any,
           color:           resolvedColor,
           textAlign:       align,

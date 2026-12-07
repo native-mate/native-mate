@@ -1,12 +1,32 @@
-// native-mate: modal@0.1.0 | hash:2ec59cf6a11f5d5c
+// native-mate: modal@0.4.2 | hash:622db2c1caadf754
 import React, { useState, useEffect } from 'react'
-import { Modal as RNModal, View, Pressable, StyleSheet } from 'react-native'
+import {
+  Modal as RNModal, View, Pressable, StyleSheet, Platform,
+  AccessibilityInfo, findNodeHandle,
+} from 'react-native'
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS,
 } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
-import { useTheme, Text, Separator, makeStyles } from '@native-mate/core'
+import { useTheme, Text, Separator, makeStyles, fontStyle, useStrings } from '@native-mate/core'
 import type { ModalProps, ModalAction } from './modal.types'
+
+// ── Focus restore ────────────────────────────────────────────────────────────
+// Opening an RN Modal moves the screen reader into it; closing one drops the
+// cursor wherever the platform decides — usually the top of the screen, not the
+// control the user pressed. `returnFocusRef` points at that control so focus
+// lands back where it started. `setAccessibilityFocus` is native-only and takes
+// a react tag, so every step is guarded: on web, or if the API is ever missing,
+// this is a no-op rather than a crash.
+function restoreAccessibilityFocus(ref?: React.RefObject<any> | null) {
+  const node = ref?.current
+  if (!node || Platform.OS === 'web') return
+  if (typeof AccessibilityInfo?.setAccessibilityFocus !== 'function') return
+  try {
+    const tag = typeof node === 'number' ? node : findNodeHandle(node)
+    if (tag != null) AccessibilityInfo.setAccessibilityFocus(tag)
+  } catch {}
+}
 
 const sizeMap: Record<string, number | string> = {
   sm: 320, md: 420, lg: 600, fullscreen: '100%',
@@ -14,7 +34,7 @@ const sizeMap: Record<string, number | string> = {
 
 const useStyles = makeStyles((theme) => ({
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', inset: 0,
     backgroundColor: 'rgba(0,0,0,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -64,9 +84,9 @@ function ActionButton({ action, theme, styles }: { action: ModalAction; theme: a
       ? theme.colors.destructive
       : theme.colors.surface
   const color = isPrimary
-    ? (theme.colors.onPrimary ?? '#fff')
+    ? theme.colors.onPrimary
     : isDestructive
-      ? (theme.colors.onDestructive ?? '#fff')
+      ? theme.colors.onDestructive
       : theme.colors.foreground
 
   return (
@@ -78,7 +98,7 @@ function ActionButton({ action, theme, styles }: { action: ModalAction; theme: a
         !isPrimary && !isDestructive && { borderWidth: 1, borderColor: theme.colors.border },
       ]}
     >
-      <Text style={{ color, fontSize: 14, fontWeight: '600' }}>{action.label}</Text>
+      <Text style={{ color, fontSize: 14, ...fontStyle(theme.typography, 'semibold') }}>{action.label}</Text>
     </Pressable>
   )
 }
@@ -93,26 +113,46 @@ export const Modal: React.FC<ModalProps> = ({
   actions,
   dismissible = true,
   showCloseButton = true,
+  returnFocusRef,
 }) => {
   const theme = useTheme()
   const styles = useStyles()
+  const strings = useStrings()
   const [modalOpen, setModalOpen] = useState(visible)
 
   const scale = useSharedValue(0.94)
   const opacity = useSharedValue(0)
   const backdropOpacity = useSharedValue(0)
 
+  // The close animation runs on the UI thread; `runOnJS` needs one plain JS
+  // function, and a ref keeps `returnFocusRef` current without re-keying the
+  // effect below.
+  const returnFocusRefLatest = React.useRef(returnFocusRef)
+  returnFocusRefLatest.current = returnFocusRef
+  const finishClose = React.useCallback(() => {
+    setModalOpen(false)
+    restoreAccessibilityFocus(returnFocusRefLatest.current)
+  }, [])
+
+  // A modal that mounts closed has nothing to hide: animating a shared value to
+  // the value it already holds still runs its completion callback, which fires
+  // onDismiss and moves screen-reader focus before anything was ever opened.
+  const hasOpened = React.useRef(false)
+
   useEffect(() => {
     if (visible) {
+      hasOpened.current = true
       setModalOpen(true)
       scale.value = withSpring(1, theme.animation.easing.spring)
       opacity.value = withTiming(1, { duration: 180 })
       backdropOpacity.value = withTiming(1, { duration: 200 })
     } else {
+      if (!hasOpened.current) return
       scale.value = withSpring(0.94, theme.animation.easing.spring)
       backdropOpacity.value = withTiming(0, { duration: 180 })
-      opacity.value = withTiming(0, { duration: 150 }, () => {
-        runOnJS(setModalOpen)(false)
+      opacity.value = withTiming(0, { duration: 150 }, (finished) => {
+        if (!finished) return
+        runOnJS(finishClose)()
       })
     }
   }, [visible])
@@ -138,7 +178,10 @@ export const Modal: React.FC<ModalProps> = ({
       statusBarTranslucent
       onRequestClose={dismissible ? onClose : undefined}
     >
-      <Animated.View style={[styles.backdrop, backdropAnim]}>
+      {/* Everything the modal owns lives under one view marked as modal, so
+          iOS VoiceOver stops at its boundary instead of wandering into the
+          screen behind it. */}
+      <Animated.View style={[styles.backdrop, backdropAnim]} accessibilityViewIsModal={true}>
         <Pressable style={StyleSheet.absoluteFill} onPress={dismissible ? onClose : undefined} />
 
         <Animated.View style={[styles.container, { width: '92%', maxWidth: maxWidth as any }, containerAnim]}>
@@ -154,7 +197,13 @@ export const Modal: React.FC<ModalProps> = ({
                     )}
                   </View>
                   {showCloseButton && (
-                    <Pressable onPress={onClose} hitSlop={8} style={{ marginTop: 2 }}>
+                    <Pressable
+                      onPress={onClose}
+                      hitSlop={8}
+                      style={{ marginTop: 2 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={strings.close}
+                    >
                       <Ionicons name="close" size={20} color={theme.colors.muted} />
                     </Pressable>
                   )}

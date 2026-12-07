@@ -1,4 +1,4 @@
-// native-mate: icon@0.1.0 | hash:8691278ec7776ed4
+// native-mate: icon@0.2.1 | hash:8691278ec7776ed4
 import type { StyleProp, ViewStyle } from 'react-native'
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | number

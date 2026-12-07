@@ -1,4 +1,4 @@
-// native-mate: card@0.1.0 | hash:3e1df5d7c92d133e
+// native-mate: card@0.3.0 | hash:ede5ef785d422ec7
 import type React from 'react'
 import type { ViewProps, ImageSourcePropType, StyleProp, ViewStyle, ImageStyle } from 'react-native'
 
@@ -19,6 +19,7 @@ export interface CardProps extends Omit<ViewProps, 'style'> {
   /** Accent color painted as a left border stripe */
   accent?: string
   style?: StyleProp<ViewStyle>
+  testID?: string
 }
 
 export interface CardHeaderProps {
